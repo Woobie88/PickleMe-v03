@@ -11,7 +11,7 @@
 
 function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, eventId, drawVersion, userEmail) {
   if (roundsValue === 1) {
-      newMatches = generatePlayoffFinalRound(payload, playoffStartRound, activeEventId, drawVersion, userEmail);
+      newMatches = generatePlayoffFinalRound(payload, roundNumber, eventId, drawVersion, userEmail);
 
   }
 
