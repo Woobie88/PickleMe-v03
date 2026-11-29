@@ -11,11 +11,11 @@
 
 function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, eventId, drawVersion, userEmail) {
   if (roundsValue === 1) {
-      newMatches = generatePlayoffFinalRound(payload, roundNumber, eventId, drawVersion, userEmail);
+      generatePlayoffFinalRound(payload, roundNumber, eventId, drawVersion, userEmail);
 
   }
 
-  return matches;
+  // return matches;
 }
 
 // ---------- 1 ROUND: FINAL ONLY ----------
