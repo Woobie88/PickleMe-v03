@@ -10,12 +10,35 @@
  */
 
 function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, eventId, drawVersion, userEmail) {
+  const teams = getActiveEventTeams(payload);
+  console.log('The teams are', teams);
   if (roundsValue === 1) {
       generatePlayoffOneRoundGroup(payload, roundNumber, eventId, drawVersion, userEmail);
 
   }
 
   // return matches;
+}
+
+// *** Get the distinct Team values for the active event's current player version *** //
+function getActiveEventTeams(payload) {
+  const activeEvent = payload.events.find(
+    e => String(e.EventID) === String(payload.activeEventId)
+  );
+  if (!activeEvent) return [];
+
+  const currentPlayerVersion = activeEvent.CurrentPlayerVersion;
+
+  const teams = payload.players
+    .filter(p =>
+      String(p.EventID) === String(activeEvent.EventID) &&
+      String(p.PlayerVersion) === String(currentPlayerVersion)
+    )
+    .map(p => p.Team)
+    .filter(t => t !== null && t !== undefined && t !== '');
+
+  // Unique, sorted numerically where the values are numbers
+  return [...new Set(teams)].sort((a, b) => Number(a) - Number(b));
 }
 
 // ---------- 1 ROUND: FINAL ONLY ----------
