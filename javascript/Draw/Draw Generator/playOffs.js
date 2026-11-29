@@ -85,7 +85,7 @@ async function handlePlayoffsNext() {
   }
 
   else {
-    generatePlayoffGroupsFinalRound(payload, playoffStartRound, activeEventId, drawVersion, userEmail);
+    generatePlayoffGroupsFinalRound(roundsValue, payload, playoffStartRound, activeEventId, drawVersion, userEmail);
   }
 
   try {
