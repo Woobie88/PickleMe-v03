@@ -85,6 +85,7 @@ async function handlePlayoffsNext() {
   }
 
   else {
+    console.log('The results is', isPairs);
     generatePlayoffGroupsFinalRound(roundsValue, payload, playoffStartRound, activeEventId, drawVersion, userEmail);
   }
 
