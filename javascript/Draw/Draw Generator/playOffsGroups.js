@@ -14,6 +14,12 @@ function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, even
   const teamNumbers = getActiveEventTeams(payload);
   console.log('The teams are', teamNumbers);
 
+  // --- Get results by team --- //
+  for (var i = 0; i < teamNumbers.length; i++) {
+    let teamResults = calculateTeamStats(teamNumbers[i], payload.draw);
+    console.log('Team results for', teamNumbers[i], 'are', teamResults);
+  }
+
   
   if (roundsValue === 1) {
       generatePlayoffOneRoundGroup(payload, roundNumber, eventId, drawVersion, userEmail);
