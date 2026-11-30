@@ -8,12 +8,11 @@
  * to individual playoff structure.
  * ============================================================
  */
-
 function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, eventId, drawVersion, userEmail) {
   const activeEvent = payload.events.find(
     e => String(e.EventID) === String(payload.activeEventId)
   );
-  if (!activeEvent) return;
+  if (!activeEvent) return [];
 
   // --- Get the current event data & team numbers --- //
   const teams = getActiveEventTeams(payload);
@@ -21,6 +20,8 @@ function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, even
 
   // --- Get results by team --- //
   const matches = window.cachedUserUniverse.draw || [];
+  console.log('Existing draw has', matches.length, 'matches');
+
   const allTeamStats = teams.map(t => ({
     teamNumber: t,
     stats: calculateTeamStats(t, matches)
@@ -54,26 +55,38 @@ function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, even
         return (b.metrics.margin - a.metrics.margin) ||
                (b.metrics.wins - a.metrics.wins);
       }
-      // 'Wins'
       return (b.metrics.wins - a.metrics.wins) ||
              (b.metrics.margin - a.metrics.margin);
     });
 
   console.table(ranked.map((t, i) => ({ rank: i + 1, teamNumber: t.teamNumber, ...t.metrics })));
 
-  const courtsCount = Math.min(activeEvent.NumberofCourts, Math.floor(teams.length / 2));
+  const courtsCount = Math.min(
+    parseInt(activeEvent.NumberofCourts) || 1,
+    Math.floor(ranked.length / 2)
+  );
   console.log('The courts are', courtsCount);
 
   if (Number(roundsValue) === 1) {
-    return generatePlayoffOneRoundGroup(payload, roundNumber, eventId, drawVersion, userEmail);
+    return generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail);
   }
+
+  return [];
 }
 
 // *** Get the distinct Team values for the active event's current player version *** //
-// *** Get the active event's unique Teams and CurrentDrawVersion *** //
 function getActiveEventTeams(payload) {
+  const activeEvent = payload.events.find(
+    e => String(e.EventID) === String(payload.activeEventId)
+  );
+  if (!activeEvent) return [];
 
   const teams = payload.players
+    .filter(p =>
+      String(p.EventID) === String(activeEvent.EventID) &&
+      String(p.PlayerVersion) === String(activeEvent.CurrentPlayerVersion) &&
+      p.playerExclude !== 'Yes'
+    )
     .map(p => p.Team)
     .filter(t => t !== null && t !== undefined && t !== '');
 
@@ -113,10 +126,14 @@ function generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked,
     const teamB = getTeamPair(courtTeams[1].teamNumber);
 
     if (teamA.length < 2 || teamB.length < 2) {
-      console.log(`Court ${c + 1} skipped: a team has fewer than 2 available players`);
+      console.log(`Court ${c + 1} skipped: team ${courtTeams[0].teamNumber} has ${teamA.length}, team ${courtTeams[1].teamNumber} has ${teamB.length} eligible players`);
       continue;
     }
 
+    // matches.push(buildMatchRecord(
+    //   { teamA, teamB, court: c + 1 },
+    //   c, roundNumber, eventId, drawVersion, userEmail, "Final"
+    // ));
     matches.push(
       { teamA, teamB, court: c + 1 },
       c, roundNumber, eventId, drawVersion, userEmail, "Final"
