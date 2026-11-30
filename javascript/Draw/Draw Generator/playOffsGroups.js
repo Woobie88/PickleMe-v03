@@ -11,10 +11,10 @@
 
 function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, eventId, drawVersion, userEmail) {
   // --- Get the current event data & team numbers --- //
-  const currentEventData = getActiveEventTeamsAndDrawVersion(payload);
-  const currentDrawVersion = currentEventData.currentDrawVersion;
-  const teamNumbers = currentEventData.teams;
+  const teamNumbers = getActiveEventTeams(payload);
   console.log('The teams are', teamNumbers);
+
+  
   if (roundsValue === 1) {
       generatePlayoffOneRoundGroup(payload, roundNumber, eventId, drawVersion, userEmail);
 
@@ -25,23 +25,14 @@ function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, even
 
 // *** Get the distinct Team values for the active event's current player version *** //
 // *** Get the active event's unique Teams and CurrentDrawVersion *** //
-function getActiveEventTeamsAndDrawVersion(payload) {
-  const activeEvent = payload.events.find(
-    e => String(e.EventID) === String(payload.activeEventId)
-  );
-  if (!activeEvent) return { teams: [], currentDrawVersion: null };
+function getActiveEventTeams(payload) {
 
   const teams = payload.players
-    .filter(p =>
-      String(p.EventID) === String(activeEvent.EventID) &&
-      String(p.PlayerVersion) === String(activeEvent.CurrentPlayerVersion)
-    )
     .map(p => p.Team)
     .filter(t => t !== null && t !== undefined && t !== '');
 
   return {
-    teams: [...new Set(teams)].sort((a, b) => Number(a) - Number(b)),
-    currentDrawVersion: activeEvent.CurrentDrawVersion
+    [...new Set(teams)].sort((a, b) => Number(a) - Number(b))
   };
 }
 
