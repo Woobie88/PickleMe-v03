@@ -86,6 +86,11 @@ async function handlePlayoffsNext() {
 
   else {
     newMatches = generatePlayoffGroupsFinalRound(roundsValue, payload, playoffStartRound, activeEventId, drawVersion, userEmail);
+  }
+
+  if (!newMatches || newMatches.length === 0) {
+    console.warn('No playoff matches were built.');
+    alert("No playoff matches could be built. Check the console for details.");
     return;
   }
 

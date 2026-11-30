@@ -20,12 +20,12 @@ function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, even
   console.log('The teams are', teams);
 
   // --- Get results by team --- //
-  const matches = window.cachedUserUniverse.draw || [];
-  console.log('Existing draw has', matches.length, 'matches');
+  const existingMatches = window.cachedUserUniverse.draw || [];
+  console.log('Existing draw has', existingMatches.length, 'matches');
 
   const allTeamStats = teams.map(t => ({
     teamNumber: t,
-    stats: calculateTeamStats(t, matches)
+    stats: calculateTeamStats(t, existingMatches)
   }));
 
   const ladderScoringMode = activeEvent.LadderScoring || 'Margin';
@@ -71,27 +71,18 @@ function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, even
   console.log('The courts are', courtsCount);
 
   // --- Build play off schedule based on selected format of 1 or 2 rounds --- //
+  const playoffStartRound = roundNumber;
+  let newMatches = [];
+
   if (Number(roundsValue) === 1) {
     return generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail);
-  }
-  else if (Number(roundsValue) === 2) {
+  } else if (Number(roundsValue) === 2) {
     // newMatches = generatePlayoffEliminationRound(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail);
     // activeEvent.PlayoffEFRound = playoffStartRound;
     // activeEvent.PlayoffFinalRound = playoffStartRound + 1;
-    // await window.updateEventFieldInFirestore(activeEventId, 'PlayoffEFRound', playoffStartRound);
-    // await window.updateEventFieldInFirestore(activeEventId, 'PlayoffFinalRound', playoffStartRound + 1);
+    // await window.updateEventFieldInFirestore(eventId, 'PlayoffEFRound', playoffStartRound);
+    // await window.updateEventFieldInFirestore(eventId, 'PlayoffFinalRound', playoffStartRound + 1);
   }
-
-  try {
-    await window.saveGeneratedDrawToFirestore(newMatches);
-    window.cachedUserUniverse.draw = [...existingMatches, ...newMatches];
-    console.log(`Playoffs generated: ${newMatches.length} match(es) starting Round ${playoffStartRound}.`);
-    navigateToScreen('draw');
-  } catch (err) {
-    console.error("Failed to save playoff matches:", err);
-    alert("Failed to generate playoff matches — check the console for details.");
-  }
-
   return [];
 }
 
