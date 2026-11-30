@@ -82,6 +82,16 @@ function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, even
     // await window.updateEventFieldInFirestore(activeEventId, 'PlayoffFinalRound', playoffStartRound + 1);
   }
 
+  try {
+    await window.saveGeneratedDrawToFirestore(newMatches);
+    window.cachedUserUniverse.draw = [...existingMatches, ...newMatches];
+    console.log(`Playoffs generated: ${newMatches.length} match(es) starting Round ${playoffStartRound}.`);
+    navigateToScreen('draw');
+  } catch (err) {
+    console.error("Failed to save playoff matches:", err);
+    alert("Failed to generate playoff matches — check the console for details.");
+  }
+
   return [];
 }
 
