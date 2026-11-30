@@ -23,18 +23,47 @@ function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, even
   const matches = window.cachedUserUniverse.draw || [];
   const allTeamStats = teams.map(t => ({
     teamNumber: t,
-    ...calculateTeamStats(t, matches)
+    stats: calculateTeamStats(t, matches)
   }));
-  console.table(allTeamStats);
 
   const ladderScoringMode = activeEvent.LadderScoring || 'Margin';
   console.log('The ladder scoring is', ladderScoringMode);
 
-  if (roundsValue === 1) {
-    generatePlayoffOneRoundGroup(payload, roundNumber, eventId, drawVersion, userEmail);
-  }
+  // --- Metrics per team --- //
+  const calcMetrics = stats => {
+    const totalPoints = stats.pointsFor + stats.pointsAgainst;
+    const totalExp = stats.expPointsFor + stats.expPointsAgainst;
+    return {
+      wins: stats.games > 0 ? (stats.wins / stats.games) * 100 : 0,
+      margin: totalPoints > 0 ? (stats.pointsFor / totalPoints) * 100 : 0,
+      overs: totalPoints > 0 && totalExp > 0
+        ? ((stats.pointsFor / totalPoints) - (stats.expPointsFor / totalExp)) * 100
+        : 0
+    };
+  };
 
-  // return matches;
+  const ranked = allTeamStats
+    .map(t => ({ ...t, metrics: calcMetrics(t.stats) }))
+    .sort((a, b) => {
+      if (ladderScoringMode === 'Overs') {
+        return (b.metrics.overs - a.metrics.overs) ||
+               (b.metrics.margin - a.metrics.margin) ||
+               (b.metrics.wins - a.metrics.wins);
+      }
+      if (ladderScoringMode === 'Margin') {
+        return (b.metrics.margin - a.metrics.margin) ||
+               (b.metrics.wins - a.metrics.wins);
+      }
+      // 'Wins'
+      return (b.metrics.wins - a.metrics.wins) ||
+             (b.metrics.margin - a.metrics.margin);
+    });
+
+  console.table(ranked.map((t, i) => ({ rank: i + 1, teamNumber: t.teamNumber, ...t.metrics })));
+
+  if (Number(roundsValue) === 1) {
+    return generatePlayoffOneRoundGroup(payload, roundNumber, eventId, drawVersion, userEmail);
+  }
 }
 
 // *** Get the distinct Team values for the active event's current player version *** //
