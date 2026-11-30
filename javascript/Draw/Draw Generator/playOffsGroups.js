@@ -10,28 +10,28 @@
  */
 
 function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, eventId, drawVersion, userEmail) {
+  const activeEvent = payload.events.find(
+    e => String(e.EventID) === String(payload.activeEventId)
+  );
+  if (!activeEvent) return;
+
   // --- Get the current event data & team numbers --- //
-  const { teams }= getActiveEventTeams(payload);
+  const teams = getActiveEventTeams(payload);
   console.log('The teams are', teams);
 
   // --- Get results by team --- //
+  const matches = window.cachedUserUniverse.draw || [];
   const allTeamStats = teams.map(t => ({
     teamNumber: t,
     ...calculateTeamStats(t, matches)
   }));
   console.table(allTeamStats);
 
-  const activeEvent = payload.events.find(
-    e => String(e.EventID) === String(payload.activeEventId)
-  );
+  const ladderScoringMode = activeEvent.LadderScoring || 'Margin';
+  console.log('The ladder scoring is', ladderScoringMode);
 
-  const ladderScoringMode = activeEvent.LadderScoring;
-  console.log('The ladder scoring is',ladderScoringMode);
-  
-  
   if (roundsValue === 1) {
-      generatePlayoffOneRoundGroup(payload, roundNumber, eventId, drawVersion, userEmail);
-
+    generatePlayoffOneRoundGroup(payload, roundNumber, eventId, drawVersion, userEmail);
   }
 
   // return matches;
