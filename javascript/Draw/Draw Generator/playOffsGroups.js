@@ -123,5 +123,7 @@ function generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked,
     );
   }
 
+  console.log('The matches are', matches);
+
   return matches;
 }
