@@ -31,9 +31,7 @@ function getActiveEventTeams(payload) {
     .map(p => p.Team)
     .filter(t => t !== null && t !== undefined && t !== '');
 
-  return {
-    [...new Set(teams)].sort((a, b) => Number(a) - Number(b))
-  };
+  return [...new Set(teams)].sort((a, b) => Number(a) - Number(b));
 }
 
 // ---------- 1 ROUND: FINAL ONLY ----------
