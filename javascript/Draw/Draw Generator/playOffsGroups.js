@@ -12,7 +12,7 @@
 function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, eventId, drawVersion, userEmail) {
   // --- Get the current event data & team numbers --- //
   const { teams }= getActiveEventTeams(payload);
-  console.log('The teams are', teamNumbers);
+  console.log('The teams are', teams);
 
   // --- Get results by team --- //
   const allTeamStats = teams.map(t => ({
