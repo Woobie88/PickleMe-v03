@@ -82,27 +82,46 @@ function getActiveEventTeams(payload) {
 
 // ---------- 1 ROUND: FINAL ONLY ----------
 
-function generatePlayoffOneRoundGroup(payload, roundNumber, eventId, drawVersion, userEmail) {
-  console.log('The payload is',payload);
-  // const matches = await getDrawMatches(activeEventId, currentDrawVersion);
-  // const rankedPlayers = getStandingsRankedPlayers(payload);
-  // const courtsCount = Math.ceil(rankedPlayers.length / 4);
+// *** Playoff: one round, adjacent ranked teams meet on each court *** //
+function generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail) {
+  const activeEvent = payload.events.find(
+    e => String(e.EventID) === String(payload.activeEventId)
+  );
 
-  // const matches = [];
-  // for (let c = 0; c < courtsCount; c++) {
-  //   const courtPlayers = rankedPlayers.slice(c * 4, c * 4 + 4);
-  //   if (courtPlayers.length < 4) {
-  //     console.log(`Eliminated (insufficient players for a full court): ${courtPlayers.map(p => p.PlayerID).join(', ')}`);
-  //     break;
-  //   }
+  // Top 2 players by DUPR for a team (current player version, excluding excluded players)
+  const getTeamPair = teamNumber => payload.players
+    .filter(p =>
+      String(p.EventID) === String(eventId) &&
+      String(p.PlayerVersion) === String(activeEvent.CurrentPlayerVersion) &&
+      String(p.Team) === String(teamNumber) &&
+      p.playerExclude !== 'Yes'
+    )
+    .sort((a, b) => (parseFloat(b.DUPR) || 0) - (parseFloat(a.DUPR) || 0))
+    .slice(0, 2);
 
-  //   const courtNumber = c + 1;
-  //   const pairing = bestBalancedPairing(courtPlayers);
-  //   matches.push(buildMatchRecord(
-  //       { teamA: pairing.teamA, teamB: pairing.teamB, court: courtNumber },
-  //       0, roundNumber, eventId, drawVersion, userEmail, "Final" // ADDED
-  //       ));
-  // }
+  const matches = [];
 
-  // return matches;
+  for (let c = 0; c < courtsCount; c++) {
+    const courtTeams = ranked.slice(c * 2, c * 2 + 2);
+
+    if (courtTeams.length < 2) {
+      console.log(`Eliminated (not enough teams for a full court): ${courtTeams.map(t => t.teamNumber).join(', ')}`);
+      break;
+    }
+
+    const teamA = getTeamPair(courtTeams[0].teamNumber);
+    const teamB = getTeamPair(courtTeams[1].teamNumber);
+
+    if (teamA.length < 2 || teamB.length < 2) {
+      console.log(`Court ${c + 1} skipped: a team has fewer than 2 available players`);
+      continue;
+    }
+
+    matches.push(
+      { teamA, teamB, court: c + 1 },
+      c, roundNumber, eventId, drawVersion, userEmail, "Final"
+    );
+  }
+
+  return matches;
 }
