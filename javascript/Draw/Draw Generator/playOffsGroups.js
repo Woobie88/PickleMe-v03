@@ -61,6 +61,9 @@ function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, even
 
   console.table(ranked.map((t, i) => ({ rank: i + 1, teamNumber: t.teamNumber, ...t.metrics })));
 
+  const courtsCount = Math.min(activeEvent.NumberOfCourts, Math.floor(teams.length / 2));
+  console.log('The courts are', courtsCount);
+
   if (Number(roundsValue) === 1) {
     return generatePlayoffOneRoundGroup(payload, roundNumber, eventId, drawVersion, userEmail);
   }
