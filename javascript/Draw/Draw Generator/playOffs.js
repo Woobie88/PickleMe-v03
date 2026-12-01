@@ -91,6 +91,7 @@ async function handlePlayoffsNext() {
       activeEvent.PlayoffFinalRound = playoffStartRound + 1;
       await window.updateEventFieldInFirestore(activeEventId, 'PlayoffEFRound', playoffStartRound);
       await window.updateEventFieldInFirestore(activeEventId, 'PlayoffFinalRound', playoffStartRound + 1);
+      console.log('The matches are', newMatches);
     }
   }
 
