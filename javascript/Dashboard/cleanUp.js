@@ -48,6 +48,22 @@ async function confirmCleanupSelection() {
     if (deleteDraw) window.cachedUserUniverse.draw = [];
     if (deletePlayers) window.cachedUserUniverse.players = [];
 
+    // Reset playoff fields within events table
+    await window.updateEventFieldInFirestore(activeEventId, 'PlayOff', null);
+    await window.updateEventFieldInFirestore(activeEventId, 'PlayoffEFRound', null);
+    await window.updateEventFieldInFirestore(activeEventId, 'PlayoffFinalRound', null);
+    await window.updateEventFieldInFirestore(activeEventId, 'PlayoffRounds', null);
+    await window.updateEventFieldInFirestore(activeEventId, 'PlayoffStartRound', null);
+    await window.updateEventFieldInFirestore(activeEventId, 'PlayoffType', null);
+    
+    // Update local playoff cache
+    activeEvent.PlayOff = null;
+    activeEvent.PlayoffEFRound = null;
+    activeEvent.PlayoffFinalRound = null;
+    activeEvent.PlayoffRounds = null;
+    activeEvent.PlayoffStartRound = null;
+    activeEvent.PlayoffType = null;
+
     alert("Clean up completed successfully.");
     navigateToScreen('dashboard');
   } catch (err) {
