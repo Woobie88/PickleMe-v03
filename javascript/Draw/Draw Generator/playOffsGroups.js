@@ -212,7 +212,7 @@ function generatePlayoffTwoRoundGroup(payload, roundNumber, courtsCount, ranked,
 
     matches.push(buildMatchRecord(
       { teamA, teamB, court: c + 1 },
-      c, roundNumber, eventId, drawVersion, userEmail, "Elimination"
+      c, roundNumber, eventId, drawVersion, userEmail, "Elimination Final"
     ));
   }
 
