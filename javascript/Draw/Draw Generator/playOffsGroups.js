@@ -77,11 +77,7 @@ function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, even
   if (Number(roundsValue) === 1) {
     return generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail);
   } else if (Number(roundsValue) === 2) {
-    newMatches = generatePlayoffTwoRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail);
-    // activeEvent.PlayoffEFRound = playoffStartRound;
-    // activeEvent.PlayoffFinalRound = playoffStartRound + 1;
-    // await window.updateEventFieldInFirestore(eventId, 'PlayoffEFRound', playoffStartRound);
-    // await window.updateEventFieldInFirestore(eventId, 'PlayoffFinalRound', playoffStartRound + 1);
+    return newMatches = generatePlayoffTwoRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail);
   }
   return [];
 }
