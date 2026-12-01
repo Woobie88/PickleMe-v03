@@ -86,6 +86,12 @@ async function handlePlayoffsNext() {
 
   else {
     newMatches = generatePlayoffGroupsFinalRound(roundsValue, payload, playoffStartRound, activeEventId, drawVersion, userEmail);
+    if (roundsValue === 2) {
+      activeEvent.PlayoffEFRound = playoffStartRound;
+      activeEvent.PlayoffFinalRound = playoffStartRound + 1;
+      await window.updateEventFieldInFirestore(activeEventId, 'PlayoffEFRound', playoffStartRound);
+      await window.updateEventFieldInFirestore(activeEventId, 'PlayoffFinalRound', playoffStartRound + 1);
+    }
   }
 
   if (!newMatches || newMatches.length === 0) {
