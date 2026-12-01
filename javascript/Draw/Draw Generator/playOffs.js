@@ -104,6 +104,8 @@ async function handlePlayoffsNext() {
   try {
     await window.saveGeneratedDrawToFirestore(newMatches);
     window.cachedUserUniverse.draw = [...existingMatches, ...newMatches];
+    activeEvent.CurrentRound = playoffStartRound;
+    await window.updateEventFieldInFirestore(activeEventId, 'CurrentRound', playoffStartRound);
     console.log(`Playoffs generated: ${newMatches.length} match(es) starting Round ${playoffStartRound}.`);
     navigateToScreen('draw');
   } catch (err) {
