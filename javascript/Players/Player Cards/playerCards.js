@@ -743,9 +743,21 @@ function renderPlayerMatchesView() {
 
       let metaLine;
       if (isComplete) {
-        const expScoreTeam1 = Math.round(m.ExpectedTeam1Score / (m.ExpectedTeam1Score + m.ExpectedTeam2Score) * (m.Team1Score + m.Team2Score));
-        const expScoreTeam2 = m.Team1Score + m.Team2Score - expScoreTeam1;
-        metaLine = `Score ${m.Team1Score} - ${m.Team2Score} || Exp Res. ${expScoreTeam1} - ${expScoreTeam2}`;
+        const t1 = parseInt(match.Team1Score) || 0;
+        const t2 = parseInt(match.Team2Score) || 0;
+        const hasRealScore = t1 > 0 || t2 > 0;
+
+        if (hasRealScore) {
+          const expTotal = (match.ExpectedTeam1Score + match.ExpectedTeam2Score) || 1;
+          const expScoreTeam1 = Math.round(match.ExpectedTeam1Score / expTotal * (t1 + t2));
+          const expScoreTeam2 = t1 + t2 - expScoreTeam1;
+          metaLine = `Score ${t1} - ${t2} || Exp Res. ${expScoreTeam1} - ${expScoreTeam2}`;
+        } else {
+          // Wins-mode result, no score entered
+          const r1 = match.Team1WinLoss === 'Win' ? 'W' : 'L';
+          const r2 = match.Team2WinLoss === 'Win' ? 'W' : 'L';
+          metaLine = `Result ${r1} - ${r2}`;
+        }
       } else {
         const duprDelta = Math.abs((parseFloat(match.Team1AvgDUPR) || 0) - (parseFloat(match.Team2AvgDUPR) || 0)).toFixed(2);
         metaLine = `DUPR Diff ${duprDelta} || Exp Res. ${match.ExpectedTeam1Score} - ${match.ExpectedTeam2Score}`;
