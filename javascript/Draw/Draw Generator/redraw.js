@@ -148,7 +148,7 @@ function renderRedrawAvailabilityList(payload) {
     : duprSorted.map((player, idx) => {
         const isUnavailable = player.playerExclude === 'Yes';
         const seedNumber = idx + 1;
-        const seedUrl = playerSeeds[0]['seed-' + seedNumber];
+        const seedUrl = playerSeeds['seed-' + seedNumber];
         const iconAsset = seedUrl || '🎾';
 
         const contentHtml = `
