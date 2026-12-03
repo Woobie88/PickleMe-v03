@@ -38,7 +38,7 @@ body {
   align-items: center;
   justify-content: center;
   background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.65)), 
-              url('icons/app/jon-matthews-F57rci4H74E-unsplash.jpg') no-repeat center center;
+              url('../icons/app/jon-matthews-F57rci4H74E-unsplash.jpg') no-repeat center center;
   background-size: cover;
   transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
 }
