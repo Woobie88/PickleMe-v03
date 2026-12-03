@@ -135,7 +135,7 @@ async function renderDrawCards(payload, { silent = false } = {}) {
       html += `<div class="event-section-title">${roundLabel}</div>`;
     }
 
-    const iconAsset = courts[0]['court-' + m.Court] || '🏟️';
+    const iconAsset = courts['court-' + m.Court] || '🏟️';
 
     const team1 = formatTeamNames([
       playerMap[m.Team1Player1], playerMap[m.Team1Player2],
@@ -639,7 +639,7 @@ async function renderCurrentRoundView(payload, { silent = false } = {}) {
   if (placeholder) placeholder.style.display = 'none';
   let html = '';
   roundMatches.forEach(m => {
-    const iconAsset = courts[0]['court-' + m.Court] || '🏟️';
+    const iconAsset = courts['court-' + m.Court] || '🏟️';
     const team1 = formatTeamNames([
       playerMap[m.Team1Player1], playerMap[m.Team1Player2],
       playerMap[m.Team1Player3], playerMap[m.Team1Player4]

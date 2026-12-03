@@ -8,7 +8,7 @@ const daysOfWeek = [{
   "Sunday": "../icons/days/Sunday.png"
 }];
 
-const courts = [{
+const courts = {
   "court-1": "../icons/courts/1.png",
   "court-2": "../icons/courts/2.png",
   "court-3": "../icons/courts/3.png",
@@ -29,7 +29,7 @@ const courts = [{
   "court-18": "../icons/courts/18.png",
   "court-19": "../icons/courts/19.png",
   "court-20": "../icons/courts/20.png"
-}];
+};
 
 const playerSeeds = [{
   "seed-1": "https://i.postimg.cc/2jJj3Bks/1.png",
