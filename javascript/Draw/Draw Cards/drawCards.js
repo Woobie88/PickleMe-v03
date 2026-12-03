@@ -897,7 +897,7 @@ function renderPlayerSubstitutionScreen(payload) {
 
   function buildSubCard(player, extraAttrs = '') {
     const seedNumber = seedRankMap[player.PlayerID];
-    const seedUrl = playerSeeds[0]['seed-' + seedNumber];
+    const seedUrl = playerSeeds['seed-' + seedNumber];
     const iconAsset = seedUrl || '🎾';
 
     const contentHtml = `
