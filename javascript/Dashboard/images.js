@@ -9,26 +9,26 @@ const daysOfWeek = [{
 }];
 
 const courts = [{
-  "court-1": "https://i.postimg.cc/cJCTLYbB/1.png",
-  "court-2": "https://i.postimg.cc/rpsgwWPC/2.png",
-  "court-3": "https://i.postimg.cc/N0nD9M31/3.png",
-  "court-4": "https://i.postimg.cc/9f01QTnd/4.png",
-  "court-5": "https://i.postimg.cc/q7qQvn5c/5.png",
-  "court-6": "https://i.postimg.cc/q7FwhRPL/6.png",
-  "court-7": "https://i.postimg.cc/k5Hs640N/7.png",
-  "court-8": "https://i.postimg.cc/Pq7ypxgM/8.png",
-  "court-9": "https://i.postimg.cc/Zqy4yn9K/9.png",
-  "court-10": "https://i.postimg.cc/x1Z9CMdn/10.png",
-  "court-11": "https://i.postimg.cc/Y99N3cHk/11.png",
-  "court-12": "https://i.postimg.cc/FH6hR3Kh/12.png",
-  "court-13": "https://i.postimg.cc/Bv141b8T/13.png",
-  "court-14": "https://i.postimg.cc/q7C4CqtJ/14.png",
-  "court-15": "https://i.postimg.cc/Pq8T8JLD/15.png",
-  "court-16": "https://i.postimg.cc/Bv141b8n/16.png",
-  "court-17": "https://i.postimg.cc/htYKjTGn/17.png",
-  "court-18": "https://i.postimg.cc/52rf0Lt1/18.png",
-  "court-19": "https://i.postimg.cc/g06m6jwj/19.png",
-  "court-20": "https://i.postimg.cc/yNSsSxJZ/20.png"
+  "court-1": "../icons/courts/1.png",
+  "court-2": "../icons/courts/2.png",
+  "court-3": "../icons/courts/3.png",
+  "court-4": "../icons/courts/4.png",
+  "court-5": "../icons/courts/5.png",
+  "court-6": "../icons/courts/6.png",
+  "court-7": "../icons/courts/7.png",
+  "court-8": "../icons/courts/8.png",
+  "court-9": "../icons/courts/9.png",
+  "court-10": "../icons/courts/10.png",
+  "court-11": "../icons/courts/11.png",
+  "court-12": "../icons/courts/12.png",
+  "court-13": "../icons/courts/13.png",
+  "court-14": "../icons/courts/14.png",
+  "court-15": "../icons/courts/15.png",
+  "court-16": "../icons/courts/16.png",
+  "court-17": "../icons/courts/17.png",
+  "court-18": "../icons/courts/18.png",
+  "court-19": "../icons/courts/19.png",
+  "court-20": "../icons/courts/20.png"
 }];
 
 const playerSeeds = [{
@@ -81,7 +81,17 @@ const playerSeeds = [{
   "seed-47": "https://i.postimg.cc/VNqZDgY1/47.png",
   "seed-48": "https://i.postimg.cc/pdfcqCPG/48.png",
   "seed-49": "https://i.postimg.cc/pdfcqC2v/49.png",
-  "seed-50": "https://i.postimg.cc/7L3tm9qc/50.png"
+  "seed-50": "https://i.postimg.cc/7L3tm9qc/50.png",
+  "seed-51": "https://i.postimg.cc/jjH3ZcRp/41.png",
+  "seed-52": "https://i.postimg.cc/s2YHwmV3/42.png",
+  "seed-53": "https://i.postimg.cc/zfC207qd/43.png",
+  "seed-54": "https://i.postimg.cc/CKGrm7w6/44.png",
+  "seed-55": "https://i.postimg.cc/hGLZpsSB/45.png",
+  "seed-56": "https://i.postimg.cc/R07pXdvp/46.png",
+  "seed-57": "https://i.postimg.cc/VNqZDgY1/47.png",
+  "seed-58": "https://i.postimg.cc/pdfcqCPG/48.png",
+  "seed-59": "https://i.postimg.cc/pdfcqC2v/49.png",
+  "seed-60": "https://i.postimg.cc/7L3tm9qc/50.png"
 }];
 
 const ladderRankings = [{
@@ -104,10 +114,50 @@ const ladderRankings = [{
   "rank-17": "https://i.postimg.cc/ZqCz1TGb/17.png",
   "rank-18": "https://i.postimg.cc/6QyxD9k3/18.png",
   "rank-19": "https://i.postimg.cc/JhGC91f7/19.png",
-  "rank-20": "https://i.postimg.cc/HLV1fpqs/20.png"
+  "rank-20": "https://i.postimg.cc/HLV1fpqs/20.png",
+  "rank-21": "https://i.postimg.cc/Vv9spmpc/21.png",
+  "rank-22": "https://i.postimg.cc/Xq67sp2T/22.png",
+  "rank-23": "https://i.postimg.cc/90PXKCKM/23.png",
+  "rank-24": "https://i.postimg.cc/3NQJtdST/24.png",
+  "rank-25": "https://i.postimg.cc/x8VT6cxS/25.png",
+  "rank-26": "https://i.postimg.cc/5y59TbTV/26.png",
+  "rank-27": "https://i.postimg.cc/6qV6gtSF/27.png",
+  "rank-28": "https://i.postimg.cc/90PXKCSk/28.png",
+  "rank-29": "https://i.postimg.cc/hvRP2fyF/29.png",
+  "rank-30": "https://i.postimg.cc/hGgh9S4T/30.png",
+  "rank-31": "https://i.postimg.cc/tgy7hXRk/31.png",
+  "rank-32": "https://i.postimg.cc/bvTrgKdW/32.png",
+  "rank-33": "https://i.postimg.cc/wjD7ytzM/33.png",
+  "rank-34": "https://i.postimg.cc/zfjv79Vr/34.png",
+  "rank-35": "https://i.postimg.cc/Z56CB9mW/35.png",
+  "rank-36": "https://i.postimg.cc/LsRhzH4v/36.png",
+  "rank-37": "https://i.postimg.cc/Pq4JyBNS/37.png",
+  "rank-38": "https://i.postimg.cc/xdYqK0j6/38.png",
+  "rank-39": "https://i.postimg.cc/rw5K0dTw/39.png",
+  "rank-40": "https://i.postimg.cc/sg5vQBz1/40.png",
+  "rank-41": "https://i.postimg.cc/jjH3ZcRp/41.png",
+  "rank-42": "https://i.postimg.cc/s2YHwmV3/42.png",
+  "rank-43": "https://i.postimg.cc/zfC207qd/43.png",
+  "rank-44": "https://i.postimg.cc/CKGrm7w6/44.png",
+  "rank-45": "https://i.postimg.cc/hGLZpsSB/45.png",
+  "rank-46": "https://i.postimg.cc/R07pXdvp/46.png",
+  "rank-47": "https://i.postimg.cc/VNqZDgY1/47.png",
+  "rank-48": "https://i.postimg.cc/pdfcqCPG/48.png",
+  "rank-49": "https://i.postimg.cc/pdfcqC2v/49.png",
+  "rank-50": "https://i.postimg.cc/7L3tm9qc/50.png",
+  "rank-51": "https://i.postimg.cc/jjH3ZcRp/41.png",
+  "rank-52": "https://i.postimg.cc/s2YHwmV3/42.png",
+  "rank-53": "https://i.postimg.cc/zfC207qd/43.png",
+  "rank-54": "https://i.postimg.cc/CKGrm7w6/44.png",
+  "rank-55": "https://i.postimg.cc/hGLZpsSB/45.png",
+  "rank-56": "https://i.postimg.cc/R07pXdvp/46.png",
+  "rank-57": "https://i.postimg.cc/VNqZDgY1/47.png",
+  "rank-58": "https://i.postimg.cc/pdfcqCPG/48.png",
+  "rank-59": "https://i.postimg.cc/pdfcqC2v/49.png",
+  "rank-60": "https://i.postimg.cc/7L3tm9qc/50.png"
 }];
 
-const byeImage = "https://i.postimg.cc/WbDWFbkf/Bye.png";
+const byeImage = "../icons/courts/bye.png";
 
 // Used in player summary and events as icons
 const STAT_ICONS = {
