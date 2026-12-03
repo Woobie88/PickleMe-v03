@@ -620,7 +620,7 @@ function renderPlayerAvailabilityList(payload) {
     : duprSorted.map((player, idx) => {
         const isUnavailable = player.playerExclude === 'Yes';
         const seedNumber = idx + 1; // CHANGED
-        const seedUrl = playerSeeds[0]['seed-' + seedNumber]; // CHANGED
+        const seedUrl = playerSeeds['seed-' + seedNumber]; // CHANGED
         const iconAsset = seedUrl || '🎾'; // CHANGED
 
         const contentHtml = `
@@ -692,7 +692,7 @@ function renderGroupsUI(groups, groupLabel, allPlayersForSeedLookup, ids) {
     html += `<div class="card-grid" id="${groupsListId}-group-${groupNumber}" data-group-number="${groupNumber}">`;
     groupPlayers.forEach(player => {
       const seedNumber = duprSorted.findIndex(p => p.PlayerID === player.PlayerID) + 1;
-      const seedUrl = playerSeeds[0]['seed-' + seedNumber];
+      const seedUrl = playerSeeds['seed-' + seedNumber];
       const iconAsset = seedUrl || '🎾';
 
       const contentHtml = `
@@ -744,7 +744,7 @@ function renderFlexGroupsScreen(payload) {
 
   function buildFlexCard(player) {
     const seedNumber = duprSorted.findIndex(p => p.PlayerID === player.PlayerID) + 1;
-    const seedUrl = playerSeeds[0]['seed-' + seedNumber];
+    const seedUrl = playerSeeds['seed-' + seedNumber];
     const iconAsset = seedUrl || '🎾';
     const contentHtml = `
       <h3>${player.Name || 'Unnamed Player'}</h3>
