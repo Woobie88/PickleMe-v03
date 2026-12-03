@@ -245,17 +245,70 @@ body {
   color: var(--text-muted);
 }
 
-.welcome-banner ul {
-  padding-left: 20px;
-  margin-top: 6px;
+/* Added to format today's game screen on Lite */
+.banner-section-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 18px 0 6px;
 }
 
-.welcome-banner li {
-  font-size: 0.95rem;
-  color: var(--text-main);
-  margin-bottom: 6px;
-  line-height: 1.4;
+.banner-note {
+  margin: 0 0 10px;
 }
+
+.division-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.division-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.division-badge {
+  flex: 0 0 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent, #3b82f6);
+  color: #fff;
+  font-weight: 700;
+}
+
+.division-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.division-info strong {
+  color: var(--text-main);
+  font-size: 0.95rem;
+}
+
+.tag {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+}
+/* End of Lite formatting */
 
 
 /* VERTICAL SINGLE COLUMN CARD LIST */
