@@ -895,6 +895,10 @@ function renderPlayerSubstitutionScreen(payload) {
   const seedRankMap = {};
   duprRanked.forEach((p, idx) => { seedRankMap[p.PlayerID] = idx + 1; });
 
+  const isImage = (val) =>
+  /^(https?:)?\/\//.test(val) ||
+  /\.(png|jpe?g|gif|webp|svg|avif)(\?.*)?$/i.test(val);
+
   function buildSubCard(player, extraAttrs = '') {
     const seedNumber = seedRankMap[player.PlayerID];
     const seedUrl = playerSeeds['seed-' + seedNumber];
@@ -905,8 +909,8 @@ function renderPlayerSubstitutionScreen(payload) {
       <p class="card-meta-line">${player.DUPRId || 'N/A'} ${player.DUPR ? ' || DUPR ' + player.DUPR : '0'}</p>
     `;
 
-    const iconMarkup = iconAsset.startsWith('http')
-      ? `<img src="${iconAsset}" alt="Icon" class="card-icon-images" loading="lazy">`
+    const iconMarkup = isImage(iconAsset)
+      ? `<img src="${iconAsset}" alt="Seed ${seedNumber || ''} icon" class="card-icon-images" loading="lazy" width="64" height="64">`
       : `<span class="card-icon">${iconAsset}</span>`;
 
     return `
