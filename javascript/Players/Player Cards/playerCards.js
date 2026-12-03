@@ -735,7 +735,7 @@ function renderPlayerMatchesView() {
     const match = playerMatches.find(m => parseInt(m.Round) === round);
 
     if (match) {
-      const iconAsset = courts[0]['court-' + match.Court] || '🏟️';
+      const iconAsset = courts['court-' + match.Court] || '🏟️';
 
       const team1Ids = [match.Team1Player1, match.Team1Player2, match.Team1Player3, match.Team1Player4];
       const team2Ids = [match.Team2Player1, match.Team2Player2, match.Team2Player3, match.Team2Player4];
