@@ -97,7 +97,7 @@ function renderAddMatchPlayersScreen(payload) {
     ? `<div class="no-data-placeholder"><h3>No Players Available</h3></div>`
     : availablePlayers.map(entry => {
         const rank = rankByPlayerId[entry.player.PlayerID];
-        const iconAsset = ladderRankings[0]['rank-' + rank] || '🏅';
+        const iconAsset = ladderRankings['rank-' + rank] || '🏅';
         const contentHtml = `
           <h3>${entry.player.FirstName || 'Unnamed'} (DUPR: ${entry.player.DUPR || 'N/A'})</h3>
           <p class="card-meta-line">Rank ${rank} || ${entry.points} pts</p>
