@@ -9,26 +9,26 @@ const daysOfWeek = [{
 }];
 
 const courts = {
-  "court-1": "../icons/courts/1.png",
-  "court-2": "../icons/courts/2.png",
-  "court-3": "../icons/courts/3.png",
-  "court-4": "../icons/courts/4.png",
-  "court-5": "../icons/courts/5.png",
-  "court-6": "../icons/courts/6.png",
-  "court-7": "../icons/courts/7.png",
-  "court-8": "../icons/courts/8.png",
-  "court-9": "../icons/courts/9.png",
-  "court-10": "../icons/courts/10.png",
-  "court-11": "../icons/courts/11.png",
-  "court-12": "../icons/courts/12.png",
-  "court-13": "../icons/courts/13.png",
-  "court-14": "../icons/courts/14.png",
-  "court-15": "../icons/courts/15.png",
-  "court-16": "../icons/courts/16.png",
-  "court-17": "../icons/courts/17.png",
-  "court-18": "../icons/courts/18.png",
-  "court-19": "../icons/courts/19.png",
-  "court-20": "../icons/courts/20.png"
+  "court-1": "../../icons/courts/1.png",
+  "court-2": "../../icons/courts/2.png",
+  "court-3": "../../icons/courts/3.png",
+  "court-4": "../../icons/courts/4.png",
+  "court-5": "../../icons/courts/5.png",
+  "court-6": "../../icons/courts/6.png",
+  "court-7": "../../icons/courts/7.png",
+  "court-8": "../../icons/courts/8.png",
+  "court-9": "../../icons/courts/9.png",
+  "court-10": "../../icons/courts/10.png",
+  "court-11": "../../icons/courts/11.png",
+  "court-12": "../../icons/courts/12.png",
+  "court-13": "../../icons/courts/13.png",
+  "court-14": "../../icons/courts/14.png",
+  "court-15": "../../icons/courts/15.png",
+  "court-16": "../../icons/courts/16.png",
+  "court-17": "../../icons/courts/17.png",
+  "court-18": "../../icons/courts/18.png",
+  "court-19": "../../icons/courts/19.png",
+  "court-20": "../../icons/courts/20.png"
 };
 
 const playerSeeds = [{
