@@ -101,7 +101,7 @@ function renderRedivisionAvailabilityList(payload) {
     : duprSorted.map((player, idx) => {
         const isUnavailable = player.playerExclude === 'Yes';
         const seedNumber = idx + 1; // CHANGED
-        const seedUrl = playerSeeds[0]['seed-' + seedNumber]; // CHANGED
+        const seedUrl = playerSeeds['seed-' + seedNumber]; // CHANGED
         const iconAsset = seedUrl || '🎾'; // CHANGED
 
         const contentHtml = `
@@ -385,7 +385,7 @@ function renderGroupsUI(groups, groupLabel, allPlayersForSeedLookup, ids, useSta
         const rank = rankByPlayerId[player.PlayerID];
         const stats = statsByPlayerId[player.PlayerID] || { games: 0, wins: 0, losses: 0 };
         const points = pointsByPlayerId[player.PlayerID] || 0;
-        const iconAsset = ladderRankings[0]['rank-' + rank] || '🏅';
+        const iconAsset = ladderRankings['rank-' + rank] || '🏅';
 
         html += `
           <div class="app-card" data-card-id="${player.PlayerID}">
@@ -402,7 +402,7 @@ function renderGroupsUI(groups, groupLabel, allPlayersForSeedLookup, ids, useSta
       } else {
         // Existing plain DUPR-only card, unchanged — used for fresh draws
         const seedNumber = duprSorted.findIndex(p => p.PlayerID === player.PlayerID) + 1;
-        const seedUrl = playerSeeds[0]['seed-' + seedNumber];
+        const seedUrl = playerSeeds['seed-' + seedNumber];
         const iconAsset = seedUrl || '🎾';
 
         const contentHtml = `
