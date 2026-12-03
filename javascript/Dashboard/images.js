@@ -1,11 +1,11 @@
 const daysOfWeek = [{
-  "Monday": "https://i.postimg.cc/cJzgM84t/Monday.png",
-  "Tuesday": "https://i.postimg.cc/g07Xq6kW/Tuesday.png",
-  "Wednesday": "https://i.postimg.cc/5trYqFNJ/Wednesday.png",
-  "Thursday": "https://i.postimg.cc/MGHfQYxH/Thursday.png",
-  "Friday": "https://i.postimg.cc/W4yF6JbF/Friday.png",
-  "Saturday": "https://i.postimg.cc/bv5DH2N2/Saturday.png",
-  "Sunday": "https://i.postimg.cc/Dz04XcFm/Sunday.png"
+  "Monday": "../icons/days/Monday.png",
+  "Tuesday": "../icons/days/Tuesday.png",
+  "Wednesday": "../icons/days/Wednesday.png",
+  "Thursday": "../icons/days/Thursday.png",
+  "Friday": "../icons/days/Friday.png",
+  "Saturday": "../icons/days/Saturday.png",
+  "Sunday": "../icons/days/Sunday.png"
 }];
 
 const courts = [{
