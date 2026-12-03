@@ -24,7 +24,11 @@ function showLoadingState(containerId, message = 'Loading...') {
 }
 
 function buildCardMarkup({ iconAsset, contentHtml, onClickAttr = '', cardId = null, extraClass = '' }) {
-  const iconMarkup = iconAsset.startsWith('http')
+
+  const isImage = typeof iconAsset === 'string' &&
+    /\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(iconAsset);
+
+  const iconMarkup = isImage
     ? `<img src="${iconAsset}" alt="Icon" class="card-icon-images" loading="lazy">`
     : `<span class="card-icon">${iconAsset}</span>`;
 
