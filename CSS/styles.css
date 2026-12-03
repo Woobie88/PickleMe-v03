@@ -245,6 +245,11 @@ body {
   color: var(--text-muted);
 }
 
+.welcome-banner ul {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
 /* VERTICAL SINGLE COLUMN CARD LIST */
 .card-grid {
   display: flex;
