@@ -147,7 +147,7 @@ function renderCheckInView(payload) {
 
   function buildPlayerCardMarkup(player) {
     const seedNumber = seedRankMap[player.PlayerID]; // fixed, based on DUPR rank only
-    const seedUrl = playerSeeds[0]['seed-' + seedNumber];
+    const seedUrl = playerSeeds['seed-' + seedNumber];
     const iconAsset = seedUrl || '🎾';
 
     const contentHtml = `
@@ -356,7 +356,7 @@ async function renderPlayerCards(payload, { silent = false } = {}) {
     },
     getIcon: (player, index) => {
       const seedNumber = index + 1;
-      const seedUrl = playerSeeds[0]['seed-' + seedNumber];
+      const seedUrl = playerSeeds['seed-' + seedNumber];
       return seedUrl || '🎾';
     },
     getCardId: (player) => player.PlayerID,

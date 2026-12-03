@@ -165,7 +165,7 @@ async function renderStandingsView(payload) {
 
   function buildPlayerLadderCard(entry) {
     const rank = rankByPlayerId[entry.player.PlayerID];
-    const iconAsset = ladderRankings[0]['rank-' + rank] || '🏅';
+    const iconAsset = ladderRankings['rank-' + rank] || '🏅';
     const iconMarkup = `<img src="${iconAsset}" alt="Rank ${rank}" class="card-icon-images" loading="lazy">`;
 
     const contentHtml = `
