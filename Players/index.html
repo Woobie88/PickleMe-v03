@@ -40,21 +40,6 @@
       <h1 id="app-header">PickleMe <span style="font-family: Dancing Script, cursive; font-optical-sizing: auto; font-weight: 600; font-style: normal;">Players</span></h1>
     </header>
 
-     <!-- HELP SCREEN SET UP -->
-    <section id="section-help">
-      <div class="detail-overlay" id="help-overlay">
-        <div class="overlay-handle-bar" onclick="closeHelp()"></div>
-        <div class="overlay-header">
-          <h2 id="help-title">Help</h2>
-          <button class="close-overlay-btn" onclick="closeHelp()" aria-label="Close help">✕</button>
-        </div>
-        <div class="overlay-body" id="help-body-content"></div>
-      </div>
-    </section>
-
-    <!-- MATCH TIMER SCREEN -->
-    <div class="timer-bar" id="timer-bar" hidden></div>
-
     <!-- MAIN VIEWPORT DISPLAY FRAME -->
     <main class="app-container">
 
@@ -322,11 +307,11 @@
         </span>
         <span class="nav-text">Draw</span>
       </div>
-      <div class="nav-item" id="nav-players" onclick="navigateToScreen('players')">
+      <div class="nav-item" id="nav-players" onclick="navigateToScreen('my-profile-players')">
         <span class="nav-icon-svg">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><circle cx="64" cy="42" r="23" fill="currentColor"/><path d="M17 116 C19 86 37 69 64 69 C91 69 109 86 111 116 Q64 132 17 116Z" fill="currentColor"/></svg>
         </span>
-        <span class="nav-text">Players</span>
+        <span class="nav-text">My Profile</span>
       </div>
     </nav>
 
