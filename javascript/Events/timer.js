@@ -42,13 +42,15 @@ function serverNow() {
 }
 
 // ---------- ALARM SOUND ----------
-// Browsers only allow audio after the user has tapped the page at least once, so the first
-// tap anywhere "unlocks" a WebAudio context that is kept for the alarm.
+// Browsers only allow audio after the user has tapped the page at least once, so any tap
+// anywhere "unlocks" a WebAudio context that is kept for the alarm. The tap listeners stay
+// active for the whole session because iOS can suspend audio again after a lock/background.
 
 let timerAudioCtx = null;
 let timerAlarmNodes = [];
 let timerAlarmMaster = null;
-window.lastAlarmedEndsAt = null;
+window.lastAlarmedEndsAt = null;   // vibration/handled for this timer on this device
+window.lastSoundedEndsAt = null;   // alarm actually played on this device
 
 function timerSoundEnabled() {
   try { return localStorage.getItem('timerSoundOn') !== 'false'; } catch (e) { return true; }
@@ -59,34 +61,42 @@ function setTimerSound(on) {
   if (!on) stopTimerAlarm();
 }
 
+/** True only when the audio context exists and is actually running. */
+function timerAudioReady() {
+  return !!timerAudioCtx && timerAudioCtx.state === 'running';
+}
+
+/** Runs on every tap. Creates/resumes the audio context; does nothing once it is running. */
 function unlockTimerAudio() {
   try {
-    if (!timerAudioCtx) {
+    if (!timerAudioCtx || timerAudioCtx.state === 'closed') {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       timerAudioCtx = new AC();
+      // When audio becomes (un)available, re-evaluate: a late tap can still sound a just-finished alarm
+      timerAudioCtx.onstatechange = () => refreshEventTimer();
     }
-    const finish = () => {
-      if (timerAudioCtx.state !== 'running') return;
-      // iOS needs a (silent) sound started inside the tap itself
-      const src = timerAudioCtx.createBufferSource();
-      src.buffer = timerAudioCtx.createBuffer(1, 1, 22050);
-      src.connect(timerAudioCtx.destination);
-      src.start(0);
-      ['touchstart', 'click', 'keydown'].forEach(evt => document.removeEventListener(evt, unlockTimerAudio));
-    };
-    if (timerAudioCtx.state === 'suspended') timerAudioCtx.resume().then(finish).catch(() => {});
-    else finish();
+    const ctx = timerAudioCtx;
+    if (ctx.state === 'running') return;
+
+    // iOS needs a (silent) sound started inside the tap itself
+    const src = ctx.createBufferSource();
+    src.buffer = ctx.createBuffer(1, 1, 22050);
+    src.connect(ctx.destination);
+    src.start(0);
+    ctx.resume().catch(() => {});
   } catch (e) {
     console.warn("Could not unlock timer audio:", e);
   }
 }
-['touchstart', 'click', 'keydown'].forEach(evt => document.addEventListener(evt, unlockTimerAudio, { passive: true }));
+// touchend/pointerup/click count as taps on iOS; touchstart does not (scrolling fires it too).
+['touchend', 'pointerup', 'click', 'keydown'].forEach(evt =>
+  document.addEventListener(evt, unlockTimerAudio, { passive: true })
+);
 
-/** Four bursts of three beeps (about 5 seconds). */
+/** Four bursts of three beeps (about 5 seconds). Returns false if audio isn't available. */
 function playTimerAlarm(bursts = 4) {
-  if (!timerSoundEnabled() || !timerAudioCtx) return;   // never unlocked by a tap: visual + vibration only
-  if (timerAudioCtx.state === 'suspended') timerAudioCtx.resume();
+  if (!timerSoundEnabled() || !timerAudioReady()) return false;
   stopTimerAlarm();
 
   const ctx = timerAudioCtx;
@@ -115,6 +125,7 @@ function playTimerAlarm(bursts = 4) {
     }
     t += 0.5;   // pause between bursts
   }
+  return true;
 }
 
 function stopTimerAlarm() {
@@ -130,22 +141,33 @@ function toggleTimerSound() {
   setTimerSound(turnOn);
   if (turnOn) {
     unlockTimerAudio();
-    setTimeout(() => playTimerAlarm(1), 150);
+    if (timerAudioCtx) timerAudioCtx.resume().then(() => playTimerAlarm(1)).catch(() => {});
   }
   refreshEventTimer();
 }
 
-/** Buzz + beep once per timer per device, and only if we saw it end (or rejoined within 15 s). */
+/** Buzz once and beep once per timer per device; opened the app >15 s after the end: stay quiet. */
 function maybeSoundAlarm(ev, state) {
   if (!state.finished || !ev) return;
-  if (window.lastAlarmedEndsAt === ev.TimerEndsAt) return;
-  window.lastAlarmedEndsAt = ev.TimerEndsAt;
+  const endsAt = ev.TimerEndsAt;
 
-  const secondsLate = (serverNow() - Number(ev.TimerEndsAt)) / 1000;
-  if (secondsLate > 15) return;   // opened the app long after it ended: stay quiet
+  const secondsLate = (serverNow() - Number(endsAt)) / 1000;
+  if (secondsLate > 15) { window.lastAlarmedEndsAt = endsAt; return; }
 
-  if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 600]);
-  playTimerAlarm();
+  if (window.lastAlarmedEndsAt !== endsAt) {
+    window.lastAlarmedEndsAt = endsAt;
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 600]);
+  }
+
+  if (window.lastSoundedEndsAt === endsAt) return;
+  if (!timerSoundEnabled()) return;
+
+  if (timerAudioReady()) {
+    window.lastSoundedEndsAt = endsAt;   // only marked once it really played
+    playTimerAlarm();
+  } else if (timerAudioCtx) {
+    timerAudioCtx.resume().catch(() => {});   // works if the tab was just re-focused; otherwise waits for a tap
+  }
 }
 
 // ---------- STATE ----------
@@ -255,9 +277,14 @@ function renderTimerBar(ev, state) {
   bar.classList.toggle('timer-finished', state.finished);
   bar.classList.toggle('timer-idle', state.status === 'paused');
 
-  const statusText = state.finished ? "Time's up"
+  let statusText = state.finished ? "Time's up"
     : state.status === 'running' ? 'Running'
     : state.ready ? 'Ready' : 'Stopped';
+
+  // Viewers whose audio isn't unlocked yet are told to tap once
+  if (timerSoundEnabled() && !timerAudioReady() && !state.finished) {
+    statusText += ' · 🔇 Tap for sound';
+  }
 
   let actions = '';
   if (canControlTimer()) {
