@@ -170,6 +170,28 @@ function maybeSoundAlarm(ev, state) {
   }
 }
 
+// ---------- KEEP SCREEN AWAKE WHILE RUNNING ----------
+// A phone that doesn't auto-lock can still ring. The wake lock is released automatically by the
+// browser when the page is hidden; refreshEventTimer() re-acquires it when the page is visible again.
+
+let timerWakeLock = null;
+
+async function updateTimerWakeLock(shouldHold) {
+  try {
+    if (!('wakeLock' in navigator)) return;
+    if (shouldHold && !timerWakeLock && document.visibilityState === 'visible') {
+      timerWakeLock = await navigator.wakeLock.request('screen');
+      timerWakeLock.addEventListener('release', () => { timerWakeLock = null; });
+    } else if (!shouldHold && timerWakeLock) {
+      await timerWakeLock.release();
+      timerWakeLock = null;
+    }
+  } catch (e) {
+    timerWakeLock = null;
+    console.warn("Wake lock unavailable:", e);
+  }
+}
+
 // ---------- STATE ----------
 
 function getTimerEvent() {
@@ -241,6 +263,7 @@ function refreshEventTimer() {
     timerWasRunningLastTick = false;
   }
 
+  updateTimerWakeLock(state.status === 'running' && !state.finished);
   renderTimerBar(ev, state);
 }
 
@@ -254,6 +277,7 @@ function tickEventTimer() {
     clearInterval(timerInterval);
     timerInterval = null;
     maybeSoundAlarm(ev, state);
+    updateTimerWakeLock(false);
     renderTimerBar(ev, state);
     return;
   }
