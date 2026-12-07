@@ -217,8 +217,65 @@ function generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked,
 //   return matches;
 // }
 
+// =====================================================================
+// TWO-ROUND PLAYOFF: shared helpers, elimination (round 1), final (round 2)
+// Nothing here is tied to a number of courts or teams.
+// =====================================================================
+
+
+// ---------- SHARED HELPERS ----------
+
+// Byes: top ranked team first, then from the bottom working backwards.
+// Returns the bye teams (in bye order) and the playing teams (in ranking order).
+function splitByes(ranked, courtsCount) {
+  const excess = ranked.length - courtsCount * 2;
+  if (excess <= 0) return { byeTeams: [], playingTeams: ranked, excess: 0 };
+
+  const bottomOut = excess > 1 ? ranked.slice(ranked.length - (excess - 1)).reverse() : [];
+  const byeTeams = [ranked[0], ...bottomOut];
+  const playingTeams = ranked.filter(t => !byeTeams.includes(t));   // keeps ranking order
+
+  return { byeTeams, playingTeams, excess };
+}
+
+// Returns a function: teamNumber -> top 2 players by DUPR
+// (current player version, excluding excluded players)
+function makeGetTeamPair(payload, eventId) {
+  const activeEvent = payload.events.find(
+    e => String(e.EventID) === String(payload.activeEventId)
+  );
+
+  return teamNumber => payload.players
+    .filter(p =>
+      String(p.EventID) === String(eventId) &&
+      String(p.PlayerVersion) === String(activeEvent.CurrentPlayerVersion) &&
+      String(p.Team) === String(teamNumber) &&
+      p.playerExclude !== 'Yes'
+    )
+    .sort((a, b) => (parseFloat(b.DUPR) || 0) - (parseFloat(a.DUPR) || 0))
+    .slice(0, 2);
+}
+
+// Builds a match record for a pair of teams, or returns null if a team is short of players
+function buildMatchFromTeams(higher, lower, courtIndex, getTeamPair, roundNumber, eventId, drawVersion, userEmail, label) {
+  const teamA = getTeamPair(higher.teamNumber);
+  const teamB = getTeamPair(lower.teamNumber);
+
+  if (teamA.length < 2 || teamB.length < 2) {
+    console.log(`Court ${courtIndex + 1} skipped: team ${higher.teamNumber} has ${teamA.length}, team ${lower.teamNumber} has ${teamB.length} eligible players`);
+    return null;
+  }
+
+  return buildMatchRecord(
+    { teamA, teamB, court: courtIndex + 1 },
+    courtIndex, roundNumber, eventId, drawVersion, userEmail, label
+  );
+}
+
+
 // ---------- 2 ROUNDS: ELIMINATION (round 1 of 2) ----------
-// --- Pairing strategies: each takes the ordered list of playing teams and returns [higher, lower] pairs --- //
+
+// Each strategy takes the ordered list of playing teams and returns [higher, lower] pairs
 const PAIRING_STRATEGIES = {
   // 2v7, 3v6, 4v5 (best v worst)
   topVsBottom: teams => {
@@ -239,46 +296,17 @@ const PAIRING_STRATEGIES = {
   }
 };
 
-// *** Playoff: two rounds, round 1 (elimination) *** //
-// --- Byes: top ranked team first, then from the bottom working backwards --- //
-// --- Remaining teams are paired using the chosen pairing strategy --- //
+// pairingMode: 'adjacent' | 'topVsBottom' | or your own function (teams) => [[higher, lower], ...]
 function generatePlayoffTwoRoundGroup(
   payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail,
-  pairingMode = 'adjacent'          // 'adjacent' | 'topVsBottom' | or pass your own function
+  pairingMode = 'adjacent'
 ) {
-  const activeEvent = payload.events.find(
-    e => String(e.EventID) === String(payload.activeEventId)
-  );
-
-  // Top 2 players by DUPR for a team (current player version, excluding excluded players)
-  const getTeamPair = teamNumber => payload.players
-    .filter(p =>
-      String(p.EventID) === String(eventId) &&
-      String(p.PlayerVersion) === String(activeEvent.CurrentPlayerVersion) &&
-      String(p.Team) === String(teamNumber) &&
-      p.playerExclude !== 'Yes'
-    )
-    .sort((a, b) => (parseFloat(b.DUPR) || 0) - (parseFloat(a.DUPR) || 0))
-    .slice(0, 2);
-
-  // --- Work out which teams have a bye and which play --- //
-  const teamsNeeded = courtsCount * 2;
-  const excess = ranked.length - teamsNeeded;
-
-  let byeTeams = [];
-  let playingTeams = ranked;
-
-  if (excess > 0) {
-    // Top ranked team gets the first bye, then take teams from the bottom working backwards
-    const bottomOut = excess > 1 ? ranked.slice(ranked.length - (excess - 1)).reverse() : [];
-    byeTeams = [ranked[0], ...bottomOut];
-    playingTeams = ranked.filter(t => !byeTeams.includes(t));   // keeps ranking order
-  }
+  const getTeamPair = makeGetTeamPair(payload, eventId);
+  const { byeTeams, playingTeams } = splitByes(ranked, courtsCount);
 
   console.log('Teams on bye:', byeTeams.map(t => t.teamNumber));
   console.log('Teams playing:', playingTeams.map(t => t.teamNumber));
 
-  // --- Pick the pairing strategy (name or custom function) --- //
   const pairTeams = typeof pairingMode === 'function'
     ? pairingMode
     : PAIRING_STRATEGIES[pairingMode];
@@ -290,25 +318,101 @@ function generatePlayoffTwoRoundGroup(
   // Never use more pairs than there are courts
   const pairs = pairTeams(playingTeams).slice(0, courtsCount);
 
+  const matches = [];
+  pairs.forEach(([higher, lower], c) => {
+    const match = buildMatchFromTeams(
+      higher, lower, c, getTeamPair, roundNumber, eventId, drawVersion, userEmail, "Elimination Final"
+    );
+    if (match) matches.push(match);
+  });
+
+  console.log('The elimination matches are', matches);
+  return matches;
+}
+
+
+// ---------- 2 ROUNDS: FINAL (round 2 of 2) ----------
+
+// Slot layout, built by rule: winner stays on their court, loser moves down one court.
+// Court 1: bye team v winner 1 | Court 2: winner 2 v loser 1 | Court 3: loser 2 v winner 3 ...
+// The loser of the last court has no slot, so they sit out.
+function buildFinalSlots(courtsCount) {
+  const slots = [];
+  for (let c = 1; c <= courtsCount; c++) {
+    const incoming = c === 1 ? 'bye' : `loser:${c - 1}`;
+    const winner = `winner:${c}`;
+    slots.push(c % 2 === 1 ? [incoming, winner] : [winner, incoming]);   // alternate sides to match your layout
+  }
+  return slots;
+}
+
+// Who sits out first when there are extra byes:
+// loser last court, winner last court, loser court n-1, winner court n-1, ...
+function buildSitOutOrder(courtsCount) {
+  const order = [];
+  for (let c = courtsCount; c >= 1; c--) {
+    order.push(`loser:${c}`, `winner:${c}`);
+  }
+  return order;
+}
+
+// round1Results: [{ court: 1, winner: <teamNumber>, loser: <teamNumber> }, ...]
+// options: { slots, sitOutOrder } to override the layout or the drop order
+function generatePlayoffTwoRoundFinal(
+  payload, roundNumber, courtsCount, ranked, round1Results, eventId, drawVersion, userEmail,
+  options = {}
+) {
+  const slots = options.slots || buildFinalSlots(courtsCount);
+  const sitOutOrder = options.sitOutOrder || buildSitOutOrder(courtsCount);
+  const getTeamPair = makeGetTeamPair(payload, eventId);
+
+  const { byeTeams, excess } = splitByes(ranked, courtsCount);
+  const findTeam = n => ranked.find(t => String(t.teamNumber) === String(n));
+
+  // --- Resolve every slot to a team --- //
+  const assigned = new Map();
+  round1Results.forEach(r => {
+    assigned.set(`winner:${r.court}`, findTeam(r.winner));
+    assigned.set(`loser:${r.court}`, findTeam(r.loser));
+  });
+
+  // Top bye team takes the open slot; with no byes, the last court's loser wraps round to it
+  assigned.set('bye', byeTeams[0] || assigned.get(`loser:${courtsCount}`));
+
+  // Extra byes replace the sit-outs, in drop order
+  // (a sit-out with no slot, e.g. loser of the last court, needs no replacement)
+  const slotKeys = new Set(slots.flat());
+  const sitOuts = sitOutOrder.slice(0, excess);
+  const vacated = sitOuts.filter(k => slotKeys.has(k));
+  const fillers = byeTeams.slice(1);
+
+  if (vacated.length !== fillers.length) {
+    console.warn('Vacated slots and extra bye teams do not match', {
+      vacated,
+      fillers: fillers.map(t => t.teamNumber)
+    });
+  }
+  vacated.forEach((key, i) => assigned.set(key, fillers[i]));
+
+  console.log('Sitting out:', sitOuts.map(k => assigned.get(k)?.teamNumber ?? k));
+
   // --- Build the matches --- //
   const matches = [];
+  slots.forEach(([slotA, slotB], c) => {
+    const higher = assigned.get(slotA);
+    const lower = assigned.get(slotB);
 
-  pairs.forEach(([higher, lower], c) => {
-    const teamA = getTeamPair(higher.teamNumber);
-    const teamB = getTeamPair(lower.teamNumber);
-
-    if (teamA.length < 2 || teamB.length < 2) {
-      console.log(`Court ${c + 1} skipped: team ${higher.teamNumber} has ${teamA.length}, team ${lower.teamNumber} has ${teamB.length} eligible players`);
+    if (!higher || !lower) {
+      console.log(`Court ${c + 1} skipped: could not resolve ${slotA} / ${slotB}`);
       return;
     }
 
-    matches.push(buildMatchRecord(
-      { teamA, teamB, court: c + 1 },
-      c, roundNumber, eventId, drawVersion, userEmail, "Elimination Final"
-    ));
+    const match = buildMatchFromTeams(
+      higher, lower, c, getTeamPair, roundNumber, eventId, drawVersion, userEmail, "Final"
+    );
+    if (match) matches.push(match);
   });
 
-  console.log('The matches are', matches);
-
+  console.log('The final matches are', matches);
   return matches;
 }
