@@ -75,10 +75,9 @@ function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, even
   let newMatches = [];
 
   if (Number(roundsValue) === 1) {
-    return generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, "Final", userEmail);
+    return generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail);
   } else if (Number(roundsValue) === 2) {
-    // return newMatches = generatePlayoffTwoRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail);
-    return generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, "Elimination Final", userEmail);
+    return generatePlayoffTwoRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail);
   }
   return [];
 }
@@ -104,7 +103,7 @@ function getActiveEventTeams(payload) {
 
 // ---------- 1 ROUND: FINAL ONLY ----------
 // *** Playoff: one round, adjacent ranked teams meet on each court *** //
-function generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, matchType, userEmail) {
+function generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail) {
   const activeEvent = payload.events.find(
     e => String(e.EventID) === String(payload.activeEventId)
   );
@@ -140,7 +139,7 @@ function generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked,
 
     matches.push(buildMatchRecord(
       { teamA, teamB, court: c + 1 },
-      c, roundNumber, eventId, drawVersion, userEmail, matchType
+      c, roundNumber, eventId, drawVersion, userEmail, "Final"
     ));
   }
 
@@ -154,7 +153,99 @@ function generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked,
 // *** Playoff: two rounds, round 1 (elimination) *** //
 // --- Byes: top ranked team first, then from the bottom working backwards --- //
 // --- Remaining teams meet top v bottom (e.g. 2v7, 3v6, 4v5) --- //
-function generatePlayoffTwoRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail) {
+// function generatePlayoffTwoRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail) {
+//   const activeEvent = payload.events.find(
+//     e => String(e.EventID) === String(payload.activeEventId)
+//   );
+
+//   // Top 2 players by DUPR for a team (current player version, excluding excluded players)
+//   const getTeamPair = teamNumber => payload.players
+//     .filter(p =>
+//       String(p.EventID) === String(eventId) &&
+//       String(p.PlayerVersion) === String(activeEvent.CurrentPlayerVersion) &&
+//       String(p.Team) === String(teamNumber) &&
+//       p.playerExclude !== 'Yes'
+//     )
+//     .sort((a, b) => (parseFloat(b.DUPR) || 0) - (parseFloat(a.DUPR) || 0))
+//     .slice(0, 2);
+
+//   // --- Work out which teams have a bye and which play --- //
+//   const teamsNeeded = courtsCount * 2;
+//   const excess = ranked.length - teamsNeeded;
+
+//   let byeTeams = [];
+//   let playingTeams = ranked;
+
+//   if (excess > 0) {
+//     // Top ranked team gets the first bye, then take teams from the bottom working backwards
+//     const bottomOut = excess > 1 ? ranked.slice(ranked.length - (excess - 1)).reverse() : [];
+//     byeTeams = [ranked[0], ...bottomOut];
+//     playingTeams = ranked.filter(t => !byeTeams.includes(t));   // keeps ranking order
+//   }
+
+//   console.log('Teams on bye:', byeTeams.map(t => t.teamNumber));
+//   console.log('Teams playing:', playingTeams.map(t => t.teamNumber));
+
+//   // --- Build the matches: best remaining v worst remaining --- //
+//   const matches = [];
+
+//   for (let c = 0; c < courtsCount; c++) {
+//     const higher = playingTeams[c];
+//     const lower = playingTeams[playingTeams.length - 1 - c];
+
+//     if (!higher || !lower || higher === lower) {
+//       console.log(`Court ${c + 1}: not enough teams for a full court`);
+//       break;
+//     }
+
+//     const teamA = getTeamPair(higher.teamNumber);
+//     const teamB = getTeamPair(lower.teamNumber);
+
+//     if (teamA.length < 2 || teamB.length < 2) {
+//       console.log(`Court ${c + 1} skipped: team ${higher.teamNumber} has ${teamA.length}, team ${lower.teamNumber} has ${teamB.length} eligible players`);
+//       continue;
+//     }
+
+//     matches.push(buildMatchRecord(
+//       { teamA, teamB, court: c + 1 },
+//       c, roundNumber, eventId, drawVersion, userEmail, "Elimination Final"
+//     ));
+//   }
+
+//   console.log('The matches are', matches);
+
+//   return matches;
+// }
+
+// ---------- 2 ROUNDS: ELIMINATION (round 1 of 2) ----------
+// --- Pairing strategies: each takes the ordered list of playing teams and returns [higher, lower] pairs --- //
+const PAIRING_STRATEGIES = {
+  // 2v7, 3v6, 4v5 (best v worst)
+  topVsBottom: teams => {
+    const pairs = [];
+    for (let i = 0; i < Math.floor(teams.length / 2); i++) {
+      pairs.push([teams[i], teams[teams.length - 1 - i]]);
+    }
+    return pairs;
+  },
+
+  // 2v3, 4v5, 6v7 (neighbours in the rankings)
+  adjacent: teams => {
+    const pairs = [];
+    for (let i = 0; i + 1 < teams.length; i += 2) {
+      pairs.push([teams[i], teams[i + 1]]);
+    }
+    return pairs;
+  }
+};
+
+// *** Playoff: two rounds, round 1 (elimination) *** //
+// --- Byes: top ranked team first, then from the bottom working backwards --- //
+// --- Remaining teams are paired using the chosen pairing strategy --- //
+function generatePlayoffTwoRoundGroup(
+  payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail,
+  pairingMode = 'adjacent'          // 'adjacent' | 'topVsBottom' | or pass your own function
+) {
   const activeEvent = payload.events.find(
     e => String(e.EventID) === String(payload.activeEventId)
   );
@@ -187,36 +278,37 @@ function generatePlayoffTwoRoundGroup(payload, roundNumber, courtsCount, ranked,
   console.log('Teams on bye:', byeTeams.map(t => t.teamNumber));
   console.log('Teams playing:', playingTeams.map(t => t.teamNumber));
 
-  // --- Build the matches: best remaining v worst remaining --- //
+  // --- Pick the pairing strategy (name or custom function) --- //
+  const pairTeams = typeof pairingMode === 'function'
+    ? pairingMode
+    : PAIRING_STRATEGIES[pairingMode];
+
+  if (!pairTeams) {
+    throw new Error(`Unknown pairing mode: ${pairingMode}`);
+  }
+
+  // Never use more pairs than there are courts
+  const pairs = pairTeams(playingTeams).slice(0, courtsCount);
+
+  // --- Build the matches --- //
   const matches = [];
 
-  for (let c = 0; c < courtsCount; c++) {
-    const higher = playingTeams[c];
-    const lower = playingTeams[playingTeams.length - 1 - c];
-
-    if (!higher || !lower || higher === lower) {
-      console.log(`Court ${c + 1}: not enough teams for a full court`);
-      break;
-    }
-
+  pairs.forEach(([higher, lower], c) => {
     const teamA = getTeamPair(higher.teamNumber);
     const teamB = getTeamPair(lower.teamNumber);
 
     if (teamA.length < 2 || teamB.length < 2) {
       console.log(`Court ${c + 1} skipped: team ${higher.teamNumber} has ${teamA.length}, team ${lower.teamNumber} has ${teamB.length} eligible players`);
-      continue;
+      return;
     }
 
     matches.push(buildMatchRecord(
       { teamA, teamB, court: c + 1 },
       c, roundNumber, eventId, drawVersion, userEmail, "Elimination Final"
     ));
-  }
+  });
 
   console.log('The matches are', matches);
 
   return matches;
-}
-
-function generatePlayoffTwoFinal(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail) {
 }
