@@ -75,9 +75,10 @@ function generatePlayoffGroupsFinalRound(roundsValue, payload, roundNumber, even
   let newMatches = [];
 
   if (Number(roundsValue) === 1) {
-    return generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail);
+    return generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, "Final", userEmail);
   } else if (Number(roundsValue) === 2) {
-    return newMatches = generatePlayoffTwoRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail);
+    // return newMatches = generatePlayoffTwoRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail);
+    return generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, "Elimination Final", userEmail);
   }
   return [];
 }
@@ -103,7 +104,7 @@ function getActiveEventTeams(payload) {
 
 // ---------- 1 ROUND: FINAL ONLY ----------
 // *** Playoff: one round, adjacent ranked teams meet on each court *** //
-function generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail) {
+function generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, matchType, userEmail) {
   const activeEvent = payload.events.find(
     e => String(e.EventID) === String(payload.activeEventId)
   );
@@ -139,7 +140,7 @@ function generatePlayoffOneRoundGroup(payload, roundNumber, courtsCount, ranked,
 
     matches.push(buildMatchRecord(
       { teamA, teamB, court: c + 1 },
-      c, roundNumber, eventId, drawVersion, userEmail, "Final"
+      c, roundNumber, eventId, drawVersion, userEmail, matchType
     ));
   }
 
@@ -215,4 +216,7 @@ function generatePlayoffTwoRoundGroup(payload, roundNumber, courtsCount, ranked,
   console.log('The matches are', matches);
 
   return matches;
+}
+
+function generatePlayoffTwoFinal(payload, roundNumber, courtsCount, ranked, eventId, drawVersion, userEmail) {
 }
