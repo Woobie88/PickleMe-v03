@@ -299,6 +299,29 @@ const gamesProfile = [
     ScoringDefault: "Points"
   },
   {
+    GameID: "perfectly-out-of-balance",
+    GameTitle: "Perfectly Out Of Balance",
+    GamesGroup: "Tiered Groups",
+    Grouping: "Divisions",
+    Draft: "No",
+    Rounds: "Yes",
+    CycleRounds: "No",
+    Lives: "No",
+    DrawWeighting: "No",
+    drawMenuOpt: [{
+      Redivisioning: ["No",null],
+      AddMatch: "Yes",
+      PlayerSub: "Yes",
+      PlayerAvailable: "No",
+      ReDraw: "Yes",
+      PlayOffs: "No",
+      ResultRefresh: "No",
+      PairingMethod: "No"
+    }],
+    Scoring: ["Points","Wins","None"],
+    ScoringDefault: "Points"
+  },
+  {
     GameID: "teams",
     GameTitle: "Teams",
     GamesGroup: "Tiered Groups",
