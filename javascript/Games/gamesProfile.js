@@ -299,8 +299,8 @@ const gamesProfile = [
     ScoringDefault: "Points"
   },
   {
-    GameID: "perfectly-out-of-balance",
-    GameTitle: "Perfectly Out Of Balance",
+    GameID: "balance-me-out",
+    GameTitle: "Balance Me Out",
     GamesGroup: "Tiered Groups",
     Grouping: "Divisions",
     Draft: "No",
