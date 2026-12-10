@@ -154,135 +154,29 @@ function saveGenderCache() {
   }
 }
 
-// Set when Genderize returns 429, so we stop calling it until the limit resets
-let genderizeBlockedUntil = 0;
-
-/**
- * Extract a clean first name from a raw name, e.g. "Brett C." -> "brett".
- * Splits on the original spaces/punctuation BEFORE any normalization.
- */
-function getFirstName(rawName) {
-  const firstToken = (rawName || '').trim().split(/[\s.,_-]+/)[0] || '';
-  return firstToken.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
-}
-
-/**
- * Guess gender from a first name using players already in your database.
- */
-function inferGenderFromDatabase(firstName, duprDatabase) {
-  const counts = {};
-  let total = 0;
-
-  for (const d of duprDatabase) {
-    if (!d.Gender) continue;
-    if (getFirstName(d.Name) === firstName) {
-      counts[d.Gender] = (counts[d.Gender] || 0) + 1;
-      total++;
-    }
-  }
-
-  if (total === 0) return 'Unknown';
-
-  const [topGender, topCount] = Object.entries(counts)
-    .reduce((a, b) => (b[1] > a[1] ? b : a));
-
-  return topCount / total >= 0.7 ? topGender : 'Unknown';
-}
-
-/**
- * Guess gender using Genderize.io.
- * Returns null (not 'Unknown') when rate-limited, so the result isn't cached.
- */
-async function inferGenderFromGenderize(firstName) {
-  if (Date.now() < genderizeBlockedUntil) return null;
-
-  try {
-    const url = `https://api.genderize.io?name=${encodeURIComponent(firstName)}&country_id=AU`;
-    const res = await fetch(url);
-
-    if (res.status === 429) {
-      const resetSeconds = parseInt(res.headers.get('X-Rate-Limit-Reset'), 10) || 3600;
-      genderizeBlockedUntil = Date.now() + resetSeconds * 1000;
-      console.warn(`Genderize daily limit reached; pausing lookups for ${Math.round(resetSeconds / 60)} min.`);
-      return null;
-    }
-
-    if (!res.ok) return null;
-
-    const data = await res.json();
-    if (data.gender && data.probability >= 0.8) {
-      return data.gender === 'male' ? 'M' : 'F'; // change to match your Gender column format
-    }
-    return 'Unknown';
-  } catch (err) {
-    console.error('Genderize lookup failed:', err);
-    return null;
-  }
-}
-
-/**
- * Infer gender from a full name: cache -> database -> Genderize.io.
- */
-async function inferGenderFromName(scannedName, duprDatabase) {
-  const firstName = getFirstName(scannedName);
-  if (!firstName) return 'Unknown';
-
-  if (genderCache[firstName]) return genderCache[firstName];
-
-  let gender = inferGenderFromDatabase(firstName, duprDatabase);
-
-  if (gender === 'Unknown') {
-    const apiGender = await inferGenderFromGenderize(firstName);
-    if (apiGender === null) return 'Unknown'; // rate-limited or error: don't cache
-    gender = apiGender;
-  }
-
-  genderCache[firstName] = gender;
-  saveGenderCache();
-  return gender;
-}
-
-/**
- * Find the best DUPR match for a scanned name.
- * Returns DUPRId, DUPR rating, and Gender.
- */
-async function findBestDuprMatch(scannedName, duprDatabase) {
+function findBestDuprMatch(scannedName, duprDatabase) {
   const targetNormalized = normalizeNameForMatching(scannedName);
 
-  const candidates = duprDatabase.filter(d =>
+  const candidates = duprDatabase.filter(d => 
     normalizeNameForMatching(d.Name || '') === targetNormalized
   );
 
-  // No match: default rating, inferred gender
   if (candidates.length === 0) {
-    return {
-      DUPRId: 'Not Found',
-      DUPR: 2.0,
-      Gender: await inferGenderFromName(scannedName, duprDatabase)
-    };
+    return { DUPRId: 'Not Found', DUPR: 2.0 };
   }
 
-  // Exactly one match: use its data directly
   if (candidates.length === 1) {
-    return {
-      DUPRId: candidates[0].DUPRId,
-      DUPR: parseFloat(candidates[0]["DUPR Rating"]) || 2.0,
-      Gender: candidates[0].Gender || await inferGenderFromName(scannedName, duprDatabase)
-    };
+    return { DUPRId: candidates[0].DUPRId, DUPR: parseFloat(candidates[0]["DUPR Rating"]) || 2.0 };
   }
 
-  // Multiple matches: pick the one with the highest DUPR Reliability
+  // Multiple matches — pick the one with the highest DUPR Reliability
   const best = candidates.reduce((highest, current) => {
     const currentReliability = parseFloat(current["DUPR Reliability"]) || 0;
     const highestReliability = parseFloat(highest["DUPR Reliability"]) || 0;
     return currentReliability > highestReliability ? current : highest;
   });
 
-  return {
-    DUPRId: best.DUPRId,
-    DUPR: parseFloat(best["DUPR Rating"]) || 2.0,
-    Gender: best.Gender || await inferGenderFromName(scannedName, duprDatabase)
-  };
+  return { DUPRId: best.DUPRId, DUPR: parseFloat(best["DUPR Rating"]) || 2.0 };
 }
 
 function parseAttendeeNames(rawText) {
