@@ -137,29 +137,117 @@ function normalizeNameForMatching(name) {
     .replace(/[-'\s]/g, ''); // strip hyphens, apostrophes, and all whitespace entirely
 }
 
-function findBestDuprMatch(scannedName, duprDatabase) {
+// Cache so each first name is only looked up once
+const genderCache = {};
+
+/**
+ * Guess gender from a first name using players already in your database.
+ * Returns the majority gender if at least 70% of matching first names agree,
+ * otherwise 'Unknown'.
+ */
+function inferGenderFromDatabase(firstName, duprDatabase) {
+  const counts = {};
+  let total = 0;
+
+  for (const d of duprDatabase) {
+    if (!d.Gender) continue;
+    const dbFirst = normalizeNameForMatching(d.Name || '').split(/\s+/)[0];
+    if (dbFirst === firstName) {
+      counts[d.Gender] = (counts[d.Gender] || 0) + 1;
+      total++;
+    }
+  }
+
+  if (total === 0) return 'Unknown';
+
+  const [topGender, topCount] = Object.entries(counts)
+    .reduce((a, b) => (b[1] > a[1] ? b : a));
+
+  return topCount / total >= 0.7 ? topGender : 'Unknown';
+}
+
+/**
+ * Guess gender from a first name using the Genderize.io API.
+ * Used only when the database has no confident answer.
+ */
+async function inferGenderFromGenderize(firstName) {
+  try {
+    const url = `https://api.genderize.io?name=${encodeURIComponent(firstName)}&country_id=AU`;
+    const res = await fetch(url);
+    if (!res.ok) return 'Unknown';
+
+    const data = await res.json();
+    // Example response: { name: "peter", gender: "male", probability: 0.99, count: 165452 }
+    if (data.gender && data.probability >= 0.8) {
+      return data.gender === 'male' ? 'M' : 'F'; // change to match your Gender column format
+    }
+    return 'Unknown';
+  } catch (err) {
+    console.error('Genderize lookup failed:', err);
+    return 'Unknown';
+  }
+}
+
+/**
+ * Infer gender from a full name: checks the cache, then the database,
+ * then Genderize.io.
+ */
+async function inferGenderFromName(scannedName, duprDatabase) {
+  const firstName = normalizeNameForMatching(scannedName || '').split(/\s+/)[0];
+  if (!firstName) return 'Unknown';
+
+  if (genderCache[firstName]) return genderCache[firstName];
+
+  let gender = inferGenderFromDatabase(firstName, duprDatabase);
+  if (gender === 'Unknown') {
+    gender = await inferGenderFromGenderize(firstName);
+  }
+
+  genderCache[firstName] = gender;
+  return gender;
+}
+
+/**
+ * Find the best DUPR match for a scanned name.
+ * Returns DUPRId, DUPR rating, and Gender.
+ */
+async function findBestDuprMatch(scannedName, duprDatabase) {
   const targetNormalized = normalizeNameForMatching(scannedName);
 
-  const candidates = duprDatabase.filter(d => 
+  const candidates = duprDatabase.filter(d =>
     normalizeNameForMatching(d.Name || '') === targetNormalized
   );
 
+  // No match: default rating, inferred gender
   if (candidates.length === 0) {
-    return { DUPRId: 'Not Found', DUPR: 2.0 };
+    return {
+      DUPRId: 'Not Found',
+      DUPR: 2.0,
+      Gender: await inferGenderFromName(scannedName, duprDatabase)
+    };
   }
 
+  // Exactly one match: use its data directly
   if (candidates.length === 1) {
-    return { DUPRId: candidates[0].DUPRId, DUPR: parseFloat(candidates[0]["DUPR Rating"]) || 2.0 };
+    return {
+      DUPRId: candidates[0].DUPRId,
+      DUPR: parseFloat(candidates[0]["DUPR Rating"]) || 2.0,
+      Gender: candidates[0].Gender || await inferGenderFromName(scannedName, duprDatabase)
+    };
   }
 
-  // Multiple matches — pick the one with the highest DUPR Reliability
+  // Multiple matches: pick the one with the highest DUPR Reliability
   const best = candidates.reduce((highest, current) => {
     const currentReliability = parseFloat(current["DUPR Reliability"]) || 0;
     const highestReliability = parseFloat(highest["DUPR Reliability"]) || 0;
     return currentReliability > highestReliability ? current : highest;
   });
 
-  return { DUPRId: best.DUPRId, DUPR: parseFloat(best["DUPR Rating"]) || 2.0 };
+  return {
+    DUPRId: best.DUPRId,
+    DUPR: parseFloat(best["DUPR Rating"]) || 2.0,
+    Gender: best.Gender || await inferGenderFromName(scannedName, duprDatabase)
+  };
 }
 
 function parseAttendeeNames(rawText) {
