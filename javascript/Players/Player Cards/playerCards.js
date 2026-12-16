@@ -521,6 +521,10 @@ function renderPlayerEditView() {
         <label>DUPR Rating</label>
         <input type="number" step="0.01" class="detail-input" value="${player.DUPR || ''}" oninput="handlePlayerFieldEdit('DUPR', parseFloat(this.value) || 0)">
       </div>
+      <div class="detail-form-group">
+        <label>Gender</label>
+        <input type="text" class="detail-input" value="${player.Gender || ''}" oninput="handlePlayerFieldEdit('Gender', this.value)">
+      </div>
 
       <div class="detail-form-group">
         <label>Player Unavailable</label>

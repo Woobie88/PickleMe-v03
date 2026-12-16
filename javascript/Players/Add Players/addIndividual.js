@@ -18,6 +18,7 @@ function runIndDuprLookup(name) {
   const statusEl = document.getElementById('ind-match-status');
   const duprIdField = document.getElementById('ind-duprid');
   const duprField = document.getElementById('ind-dupr');
+  const genderField = document.getElementById('ind-gender');
 
   const trimmed = name.trim();
   if (trimmed.split(/\s+/).length < 2) {
@@ -35,6 +36,7 @@ function runIndDuprLookup(name) {
   } else {
     duprIdField.value = match.DUPRId;
     duprField.value = match.DUPR;
+    genderField.value = match.Gender;
     statusEl.innerText = `Matched: ${match.DUPRId} (DUPR ${match.DUPR})`;
     statusEl.style.color = 'var(--accent)';
   }
@@ -46,6 +48,7 @@ function resetIndividualAddForm() {
   document.getElementById('ind-firstname').value = '';
   document.getElementById('ind-duprid').value = '';
   document.getElementById('ind-dupr').value = '';
+  document.getElementById('ind-gender').value = '';
   document.getElementById('ind-match-status').innerText = '';
   indFirstNameManuallyEdited = false;
 }
@@ -56,6 +59,7 @@ async function commitIndividualAdd() {
   const firstName = document.getElementById('ind-firstname').value.trim();
   const duprId = document.getElementById('ind-duprid').value.trim() || 'Not Found';
   const duprRating = parseFloat(document.getElementById('ind-dupr').value) || 2.0;
+  const gender = document.getElementById('ind-gender').value.trim() || 'unknown';
 
   if (!name) {
     alert("Please enter a name.");
@@ -75,6 +79,7 @@ async function commitIndividualAdd() {
     FirstName: firstName,
     DUPRId: duprId,
     DUPR: duprRating,
+    Gender: gender,
     RandomNumber: Math.random(),
     Team: null,
     playerExclude: 'No',
