@@ -71,7 +71,7 @@ async function handleOpenSportsImageSelected(event) {
     // Attach DUPR match to each found name
     const namesWithDupr = foundNames.map(name => {
       const match = findBestDuprMatch(name, duprDatabase);
-      return { name, DUPRId: match.DUPRId, DUPR: match.DUPR };
+      return { name, DUPRId: match.DUPRId, DUPR: match.DUPR, Gender: match.Gender };
     });
 
     window.osPhotoCount++;
@@ -162,11 +162,11 @@ function findBestDuprMatch(scannedName, duprDatabase) {
   );
 
   if (candidates.length === 0) {
-    return { DUPRId: 'Not Found', DUPR: 2.0 };
+    return { DUPRId: 'Not Found', DUPR: 2.0, Gender: 'unknown' };
   }
 
   if (candidates.length === 1) {
-    return { DUPRId: candidates[0].DUPRId, DUPR: parseFloat(candidates[0]["DUPR Rating"]) || 2.0 };
+    return { DUPRId: candidates[0].DUPRId, DUPR: parseFloat(candidates[0]["DUPR Rating"]) || 2.0, Gender: candidates[0].Gender };
   }
 
   // Multiple matches — pick the one with the highest DUPR Reliability
@@ -176,7 +176,7 @@ function findBestDuprMatch(scannedName, duprDatabase) {
     return currentReliability > highestReliability ? current : highest;
   });
 
-  return { DUPRId: best.DUPRId, DUPR: parseFloat(best["DUPR Rating"]) || 2.0 };
+  return { DUPRId: best.DUPRId, DUPR: parseFloat(best["DUPR Rating"]) || 2.0, Gender: best.Gender };
 }
 
 function parseAttendeeNames(rawText) {
@@ -291,6 +291,7 @@ async function commitOpenSportsImport() {
       FirstName: firstName,
       DUPRId: entry.DUPRId,
       DUPR: entry.DUPR,
+      Gender: entry.Gender,
       RandomNumber: Math.random(),
       Team: null,
       playerExclude: 'No',
