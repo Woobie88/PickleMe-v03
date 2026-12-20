@@ -1,0 +1,344 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  doc, getDoc, setDoc, Timestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig, SURVEY_ID, questions } from "./config.js";
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  n.append(...kids);
+  return n;
+};
+const isEmpty = v => v == null || v === "" || (Array.isArray(v) && v.length === 0);
+const fmt = v => (Array.isArray(v) ? v.join(", ") : String(v));
+
+const state = {
+  answers: {},
+  meta: {},                 // createdAt, submittedAt, submitCount, status
+  dismissed: new Set(),     // follow-ups the person skipped; don't nag again
+  queue: [],                // follow-up popups waiting to open
+  current: null
+};
+const controls = {};        // top-level question id -> control
+let ref = null;             // Firestore doc ref, null when offline or unconfigured
+let saveTimer = null;
+
+const configured = !firebaseConfig.apiKey.startsWith("YOUR_");
+
+/* ---------- Controls ---------- */
+
+function buildControl(q, value, onChange) {
+  const node = el("div", { class: `ctl ${q.type}` });
+  let val = value;
+  let sync = () => {};
+
+  if (q.type === "rating") {
+    const n = q.max || 5;
+    const group = el("div", { class: "scale", role: "radiogroup", "aria-label": q.prompt, style: `--n:${n}` });
+    const btns = Array.from({ length: n }, (_, i) => {
+      const b = el("button", { type: "button", class: "opt", role: "radio" }, String(i + 1));
+      b.addEventListener("click", () => { val = i + 1; sync(val); onChange(val); });
+      group.append(b);
+      return b;
+    });
+    sync = v => { val = v; btns.forEach((b, i) => {
+      const on = v === i + 1;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(on));
+    }); };
+    node.append(group);
+    if (q.lowLabel) node.append(el("div", { class: "scale-labels" }, el("span", {}, q.lowLabel), el("span", {}, q.highLabel || "")));
+  }
+
+  else if (q.type === "choice" || q.type === "multi") {
+    const multi = q.type === "multi";
+    const group = el("div", { class: "chips", role: multi ? "group" : "radiogroup", "aria-label": q.prompt });
+    const btns = q.options.map(o => {
+      const b = el("button", { type: "button", class: "opt chip", role: multi ? null : "radio" }, o);
+      b.addEventListener("click", () => {
+        if (multi) {
+          const cur = Array.isArray(val) ? val : [];
+          val = cur.includes(o) ? cur.filter(x => x !== o) : [...cur, o];
+        } else {
+          val = o;
+        }
+        sync(val);
+        onChange(val);
+      });
+      group.append(b);
+      return b;
+    });
+    sync = v => { val = v; btns.forEach((b, i) => {
+      const o = q.options[i];
+      const on = multi ? Array.isArray(v) && v.includes(o) : v === o;
+      b.classList.toggle("on", on);
+      b.setAttribute(multi ? "aria-pressed" : "aria-checked", String(on));
+    }); };
+    node.append(group);
+  }
+
+  else if (q.type === "text") {
+    const ta = el("textarea", { rows: "4", maxlength: "1000", placeholder: q.placeholder || "", "aria-label": q.prompt });
+    ta.addEventListener("input", () => onChange(ta.value.trim()));
+    sync = v => { ta.value = v || ""; };
+    node.append(ta);
+  }
+
+  sync(value);
+  return { node, sync };
+}
+
+/* ---------- Answers and follow-ups ---------- */
+
+function setAnswer(q, v, ask = true) {
+  if (isEmpty(v)) delete state.answers[q.id]; else state.answers[q.id] = v;
+  $(`#q-${q.id}`)?.classList.remove("invalid");
+  reconcile(q, ask && q.type !== "text");
+  refresh();
+  scheduleSave();
+}
+
+function reconcile(q, ask) {
+  const v = state.answers[q.id];
+  for (const f of q.followUps || []) {
+    const active = !isEmpty(v) && f.when(v);
+    if (active) {
+      if (ask && isEmpty(state.answers[f.id]) && !state.dismissed.has(f.id)) enqueue(f);
+    } else {
+      clearBranch(f);
+    }
+  }
+}
+
+function clearBranch(f) {
+  delete state.answers[f.id];
+  state.dismissed.delete(f.id);
+  state.queue = state.queue.filter(x => x !== f);
+  (f.followUps || []).forEach(clearBranch);
+}
+
+/* ---------- Popup (bottom sheet) ---------- */
+
+const sheet = $("#sheet");
+
+function enqueue(f) {
+  if (state.current !== f && !state.queue.includes(f)) state.queue.push(f);
+  setTimeout(openNext, 280);   // let the tap register before the sheet appears
+}
+
+function openNext() {
+  if (sheet.open || state.current) return;
+  const f = state.queue.shift();
+  if (!f) return;
+  state.current = f;
+  $("#sheetTitle").textContent = f.prompt;
+  const c = buildControl(f, state.answers[f.id], v => setAnswer(f, v));
+  $("#sheetCtl").replaceChildren(c.node);
+  sheet.showModal();
+  if (f.type === "text") $("textarea", c.node).focus();
+}
+
+function reopen(f) {
+  state.queue.unshift(f);
+  openNext();
+}
+
+sheet.addEventListener("close", () => {
+  const f = state.current;
+  if (f && isEmpty(state.answers[f.id])) state.dismissed.add(f.id);
+  state.current = null;
+  setTimeout(openNext, 150);
+});
+sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
+$("#done").addEventListener("click", () => sheet.close());
+$("#skip").addEventListener("click", () => sheet.close());
+
+/* ---------- Rendering ---------- */
+
+function renderQuestions() {
+  const host = $("#questions");
+  host.replaceChildren();
+  for (const q of questions) {
+    const c = buildControl(q, state.answers[q.id], v => setAnswer(q, v));
+    controls[q.id] = c;
+    host.append(el("section", { class: "q", id: `q-${q.id}` },
+      el("h2", { class: "prompt" }, q.prompt, q.required ? "" : el("small", {}, "Optional")),
+      c.node,
+      el("p", { class: "err" }, "Please answer this question."),
+      el("div", { class: "fu", id: `fu-${q.id}` })
+    ));
+  }
+}
+
+function answeredFollowUps(q, out = []) {
+  for (const f of q.followUps || []) {
+    if (!isEmpty(state.answers[f.id])) out.push(f);
+    answeredFollowUps(f, out);
+  }
+  return out;
+}
+
+function refresh() {
+  const done = questions.filter(q => !isEmpty(state.answers[q.id])).length;
+  $("#progressText").textContent = `${done} of ${questions.length} answered`;
+  $("#fill").style.width = `${(done / questions.length) * 100}%`;
+  $("#submit").textContent = state.meta.submitCount ? "Update answers" : "Submit";
+
+  for (const q of questions) {
+    $(`#fu-${q.id}`).replaceChildren(...answeredFollowUps(q).map(f => {
+      const b = el("button", { type: "button", class: "fu-item", "aria-label": `Edit answer: ${f.prompt}` },
+        el("span", { class: "fu-q" }, f.prompt),
+        el("span", { class: "fu-a" }, fmt(state.answers[f.id])),
+        el("span", { class: "fu-edit" }, "Edit"));
+      b.addEventListener("click", () => reopen(f));
+      return b;
+    }));
+  }
+}
+
+function setStatus(msg, isError = false) {
+  const s = $("#status");
+  s.textContent = msg;
+  s.classList.toggle("error", isError);
+}
+
+/* ---------- Saving ---------- */
+
+function scheduleSave() {
+  if (!ref) return;
+  setStatus("Saving…");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 700);
+}
+
+async function saveNow() {
+  if (!ref) return false;
+  clearTimeout(saveTimer);
+  const now = Timestamp.now();
+  state.meta.createdAt ||= now;
+  const data = {
+    answers: state.answers,
+    status: state.meta.status || "draft",
+    submitCount: state.meta.submitCount || 0,
+    createdAt: state.meta.createdAt,
+    updatedAt: now
+  };
+  if (state.meta.submittedAt) data.submittedAt = state.meta.submittedAt;
+  try {
+    await setDoc(ref, data);
+    setStatus("Saved");
+    return true;
+  } catch (e) {
+    console.error(e);
+    setStatus("Couldn’t save. Check your connection and try again.", true);
+    return false;
+  }
+}
+
+async function submit() {
+  document.querySelectorAll(".q").forEach(s => s.classList.remove("invalid"));
+  const missing = questions.filter(q => q.required && isEmpty(state.answers[q.id]));
+  if (missing.length) {
+    missing.forEach(q => $(`#q-${q.id}`).classList.add("invalid"));
+    $(`#q-${missing[0].id}`).scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  const prev = { ...state.meta };
+  state.meta.status = "submitted";
+  state.meta.submitCount = (state.meta.submitCount || 0) + 1;
+  state.meta.submittedAt = Timestamp.now();
+  $("#submit").disabled = true;
+  const ok = ref ? await saveNow() : true;
+  $("#submit").disabled = false;
+  if (!ok) { state.meta = prev; return; }
+  $("#survey").hidden = true;
+  $("#bar").hidden = true;
+  $("#welcome").hidden = true;
+  $("#thanks").hidden = false;
+  window.scrollTo({ top: 0 });
+  refresh();
+}
+
+/* ---------- Start up ---------- */
+
+async function ensureUser(auth) {
+  return new Promise((resolve, reject) => {
+    const off = onAuthStateChanged(auth, async user => {
+      off();
+      if (user) return resolve(user);
+      try { resolve((await signInAnonymously(auth)).user); } catch (e) { reject(e); }
+    });
+  });
+}
+
+async function main() {
+  let welcome = "";
+  if (configured) {
+    try {
+      const app = initializeApp(firebaseConfig);
+      const user = await ensureUser(getAuth(app));
+      const db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+      });
+      const r = doc(db, "surveys", SURVEY_ID, "responses", user.uid);
+      const snap = await getDoc(r);
+      ref = r;
+      if (snap.exists()) {
+        const d = snap.data();
+        state.answers = d.answers || {};
+        state.meta = {
+          status: d.status, submitCount: d.submitCount || 0,
+          createdAt: d.createdAt, submittedAt: d.submittedAt
+        };
+        const when = d.submittedAt?.toDate().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+        welcome = d.status === "submitted"
+          ? `Welcome back. We’ve filled in your answers from ${when}. Change anything, then update.`
+          : "Welcome back. We saved where you left off.";
+      }
+    } catch (e) {
+      console.error(e);
+      ref = null;
+      setStatus("Couldn’t reach the database, so answers won’t be saved.", true);
+    }
+  } else {
+    setStatus("Demo mode: add your Firebase config in config.js to save answers.");
+  }
+
+  renderQuestions();
+  refresh();
+
+  if (welcome) {
+    $("#welcomeText").textContent = welcome;
+    $("#welcome").hidden = false;
+  }
+}
+
+$("#submit").addEventListener("click", submit);
+
+$("#reopen").addEventListener("click", () => {
+  $("#thanks").hidden = true;
+  $("#survey").hidden = false;
+  $("#bar").hidden = false;
+  window.scrollTo({ top: 0 });
+});
+
+$("#fresh").addEventListener("click", () => {
+  if (!confirm("Clear all your answers and start again?")) return;
+  state.answers = {};
+  state.dismissed.clear();
+  state.queue = [];
+  state.meta.status = "draft";
+  questions.forEach(q => controls[q.id].sync(undefined));
+  $("#welcome").hidden = true;
+  refresh();
+  scheduleSave();
+});
+
+main();
