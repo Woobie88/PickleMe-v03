@@ -97,7 +97,7 @@ export const questions = [
             options: ["Partners were reallocated after 5 rounds", "If the event was non DUPR", "I just don't like it"]
           }
         ]
-      }
+      },
       { id: "game-2", icon: "images/games/game-2.png", title: "Game Two", text: "Description of the second game." },
       { id: "game-3", icon: "images/games/game-3.png", title: "Game Three", text: "Description of the third game." },
       { id: "game-4", icon: "images/games/game-4.png", title: "Game Four", text: "Description of the fourth game." },
