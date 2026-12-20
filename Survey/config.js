@@ -48,40 +48,6 @@ export const questions = [
         icon: "../icons/games/Keep-It-Fair.png",
         title: "Keep It Fair",
         text: "Partner and opponent rotation, while keeping match ups balanced by DUPR.",
-        // Optional popup for this row only. Shown when the answer matches.
-        followUps: [
-          {
-            id: "game-1_why",
-            when: v => v === "No",
-            type: "text",
-            prompt: "Game One: what didn’t work for you?",
-            placeholder: "Be honest, that’s the point"
-          }
-        ]
-      },
-      {
-        id: "Ladder-Scramble",
-        icon: "../icons/games/Ladder-Scramble.png",
-        title: "Ladder Scramble",
-        text: "Players are ranked and grouped by DUPR into divisions, with promotion / relegation occuring after 5 rounds based on results.",
-      },
-      {
-        id: "Balance-Me-Out",
-        icon: "../icons/games/Balance-Me-Out.png",
-        title: "Balance Me Out",
-        text: "Match ups are by gender, i.e. women vs women and men vs men, with odd rounds being mixed.",
-      },
-      {
-        id: "Teams",
-        icon: "../icons/games/Teams.png",
-        title: "Teams",
-        text: "Each player is allocated to a team of 5 players, partnering only players within your team against the other 2 teams of 5.",
-      },
-      {
-        id: "Pools",
-        icon: "../icons/games/Teams.png",
-        title: "Pools",
-        text: "Players are allocated to one of 3 groups. You play and partner people only in your group. After 5 rounds, the top players by rank are allocated to group 1, etc.",
       },
       {
         id: "Doubles-Pro",
@@ -98,10 +64,45 @@ export const questions = [
           }
         ]
       },
-      { id: "game-2", icon: "images/games/game-2.png", title: "Game Two", text: "Description of the second game." },
-      { id: "game-3", icon: "images/games/game-3.png", title: "Game Three", text: "Description of the third game." },
-      { id: "game-4", icon: "images/games/game-4.png", title: "Game Four", text: "Description of the fourth game." },
-      { id: "game-5", icon: "images/games/game-5.png", title: "Game Five", text: "Description of the fifth game." }
+      {
+        id: "Ladder-Scramble",
+        icon: "../icons/games/Ladder-Scramble.png",
+        title: "Ladder Scramble",
+        text: "Players are ranked and grouped by DUPR into divisions, with promotion / relegation occuring after 5 rounds based on results.",
+      },
+      {
+        id: "Teams",
+        icon: "../icons/games/Teams.png",
+        title: "Teams",
+        text: "Each player is allocated to a team of 5 players, partnering only players within your team against the other 2 teams of 5.",
+      },
+      {
+        id: "Balance-Me-Out",
+        icon: "../icons/games/Balance-Me-Out.png",
+        title: "Balance Me Out",
+        text: "Match ups are by gender, i.e. women vs women and men vs men, with odd rounds being mixed.",
+      },
+      {
+        id: "Pools",
+        icon: "../icons/games/Teams.png",
+        title: "Pools",
+        text: "Players are allocated to one of 3 groups. You play and partner people only in your group. After 5 rounds, the top players by rank are allocated to group 1, etc.",
+      },
+      {
+        id: "Rotating-Partners",
+        icon: "../icons/games/Rotating-Partners.png",
+        title: "Rotating Partners",
+        text: "Players partner and oppose as many others as possible, with no match up balancing by DUPR.",
+        followUps: [
+          {
+            id: "Rotating-Partners-No",
+            when: v => v === "No",
+            type: "choice",
+            prompt: "If your answer is no, would you want it if",
+            options: ["Matches weren't recorded for DUPR", "Never"]
+          }
+        ]
+      },
     ]
   },
   {
