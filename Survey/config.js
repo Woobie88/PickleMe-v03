@@ -45,9 +45,9 @@ export const questions = [
     rows: [
       {
         id: "game-1",
-        icon: "images/games/game-1.png",
-        title: "Game One",
-        text: "Replace this with a short paragraph describing the game, how it plays and when we played it.",
+        icon: "../icons/games/Keep-It-Fair.png",
+        title: "Keep It Fair",
+        text: "Partner and opponent rotation, while keeping match ups balanced by DUPR.",
         // Optional popup for this row only. Shown when the answer matches.
         followUps: [
           {
