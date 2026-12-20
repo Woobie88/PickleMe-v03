@@ -34,6 +34,38 @@ export const questions = [
     ]
   },
   {
+    // A block of rows. Each row = icon + small header + paragraph, answered in the Yes / No columns.
+    // The answer is saved as an object: { "game-1": "Yes", "game-2": "No", ... }
+    id: "games",
+    type: "matrix",
+    required: true,
+    prompt: "Would you want to play these again?",
+    rowLabel: "Game",
+    columns: ["Yes", "No"],
+    rows: [
+      {
+        id: "game-1",
+        icon: "images/games/game-1.png",
+        title: "Game One",
+        text: "Replace this with a short paragraph describing the game, how it plays and when we played it.",
+        // Optional popup for this row only. Shown when the answer matches.
+        followUps: [
+          {
+            id: "game-1_why",
+            when: v => v === "No",
+            type: "text",
+            prompt: "Game One: what didn’t work for you?",
+            placeholder: "Be honest, that’s the point"
+          }
+        ]
+      },
+      { id: "game-2", icon: "images/games/game-2.png", title: "Game Two", text: "Description of the second game." },
+      { id: "game-3", icon: "images/games/game-3.png", title: "Game Three", text: "Description of the third game." },
+      { id: "game-4", icon: "images/games/game-4.png", title: "Game Four", text: "Description of the fourth game." },
+      { id: "game-5", icon: "images/games/game-5.png", title: "Game Five", text: "Description of the fifth game." }
+    ]
+  },
+  {
     id: "overall",
     type: "rating",
     required: true,
