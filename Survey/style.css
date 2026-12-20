@@ -130,7 +130,9 @@ textarea:focus{border-color:var(--ink); outline:none}
 .mx-title{grid-area:title; display:flex; align-items:center; gap:10px; min-width:0}
 .mx-title h3{margin:0; font:600 1rem/1.2 var(--head)}
 .mx-row .mx-cols{grid-area:cols}
-.mx-desc{grid-area:desc; margin:0; font-size:.92rem; line-height:1.45; color:var(--ink-soft)}
+.mx-body{grid-area:desc; min-width:0}
+.mx-body .fu{margin-top:10px}
+.mx-desc{margin:0; font-size:.92rem; line-height:1.45; color:var(--ink-soft)}
 .mx-icon{flex:none; width:40px; height:40px; border-radius:10px; background:var(--tint); overflow:hidden; display:grid; place-items:center}
 .mx-icon img{width:100%; height:100%; object-fit:contain}
 .mx-btn{padding:0; width:100%; min-height:48px; font-size:1.2rem; font-weight:700}

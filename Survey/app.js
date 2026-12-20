@@ -122,7 +122,9 @@ function buildControl(q, value, onChange) {
       list.append(el("div", { class: "mx-row", style: css },
         el("div", { class: "mx-title" }, icon, el("h3", {}, r.title)),
         group,
-        el("p", { class: "mx-desc" }, r.text || "")));
+        el("div", { class: "mx-body" },
+          el("p", { class: "mx-desc" }, r.text || ""),
+          el("div", { class: "fu", id: `fu-${q.id}-${r.id}` }))));
     }
     sync = v => {
       val = v || {};
@@ -234,15 +236,21 @@ function renderQuestions() {
   }
 }
 
-function answeredFollowUps(q, out = []) {
-  const lists = q.type === "matrix" ? q.rows.map(r => r.followUps) : [q.followUps];
-  for (const list of lists) {
-    for (const f of list || []) {
-      if (!isEmpty(state.answers[f.id])) out.push(f);
-      answeredFollowUps(f, out);
-    }
+function answeredIn(list, out = []) {
+  for (const f of list || []) {
+    if (!isEmpty(state.answers[f.id])) out.push(f);
+    answeredIn(f.followUps, out);
   }
   return out;
+}
+
+function followUpItem(f) {
+  const b = el("button", { type: "button", class: "fu-item", "aria-label": `Edit answer: ${f.prompt}` },
+    el("span", { class: "fu-q" }, f.prompt),
+    el("span", { class: "fu-a" }, fmt(state.answers[f.id])),
+    el("span", { class: "fu-edit" }, "Edit"));
+  b.addEventListener("click", () => reopen(f));
+  return b;
 }
 
 function refresh() {
@@ -252,14 +260,14 @@ function refresh() {
   $("#submit").textContent = state.meta.submitCount ? "Update answers" : "Submit";
 
   for (const q of questions) {
-    $(`#fu-${q.id}`).replaceChildren(...answeredFollowUps(q).map(f => {
-      const b = el("button", { type: "button", class: "fu-item", "aria-label": `Edit answer: ${f.prompt}` },
-        el("span", { class: "fu-q" }, f.prompt),
-        el("span", { class: "fu-a" }, fmt(state.answers[f.id])),
-        el("span", { class: "fu-edit" }, "Edit"));
-      b.addEventListener("click", () => reopen(f));
-      return b;
-    }));
+    if (q.type === "matrix") {
+      // Follow-up answers appear under the row they belong to.
+      for (const r of q.rows) {
+        $(`#fu-${q.id}-${r.id}`).replaceChildren(...answeredIn(r.followUps).map(followUpItem));
+      }
+    } else {
+      $(`#fu-${q.id}`).replaceChildren(...answeredIn(q.followUps).map(followUpItem));
+    }
   }
 }
 
