@@ -1,67 +1,72 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#12202B">
-    <title>Tell us about your visit</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap">
-    <link rel="stylesheet" href="style.css">
-  </head>
-  <body>
-    <header class="top">
-      <div class="wrap">
-        <h1>Our year in review</h1>
-        <p class="lede">As we finish up 2026, I want your opinion on what worked and what didn't. It doesn't matter if you played weekly with us or only once, if you are in our WhatsApp group you are a valued 
-          member of our little group. Please do not take the "nice" option in anaswering these questions, as I genuinely want your thoughts so that we can make this as fun as possible.</p>
-        <p class="lede">This feedback survey should take you no more than 5 to 10 minutes, and you can return to your responses using this device.</p>
-        <p id="status" class="status" role="status" aria-live="polite"></p>
-      </div>
-    </header>
-  
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12202B">
+  <title>Our year in review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
     <div class="wrap">
-      <div id="welcome" class="welcome" hidden>
-        <p id="welcomeText"></p>
-        <button id="fresh" type="button" class="link">Start fresh</button>
+      <h1>Our year in review</h1>
+      <div id="intro">
+        <p class="lede">As we finish up 2026, I want your opinion on what worked and what didn’t. It doesn’t matter if you played weekly with us or only once. If you are in our WhatsApp group, you are a valued member of our little group. Please do not take the “nice” option in answering these questions, as I genuinely want your thoughts so that we can make this as fun as possible.</p>
+        <p class="lede">This feedback survey should take you no more than 5 to 10 minutes, and you can return to your responses using this device.</p>
       </div>
-  
-      <main>
-        <form id="survey" novalidate onsubmit="return false">
-          <div id="questions"></div>
-        </form>
-  
-        <section id="thanks" class="thanks" hidden>
-          <h2>Thanks, your answers are in.</h2>
-          <p>If you think of something else, you can change your answers any time.</p>
-          <button id="reopen" type="button" class="opt">Change my answers</button>
-        </section>
-      </main>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
     </div>
-  
-    <footer id="bar" class="bar">
-      <div class="wrap bar-in">
-        <div class="progress">
-          <span id="progressText">0 of 0 answered</span>
-          <div class="track"><i id="fill"></i></div>
-        </div>
-        <button id="submit" type="button" class="primary">Submit</button>
+  </header>
+
+  <div class="wrap">
+    <div id="welcome" class="welcome" hidden>
+      <p id="welcomeText"></p>
+      <button id="fresh" type="button" class="link">Start fresh</button>
+    </div>
+
+    <div id="introActions" class="intro-actions">
+      <button id="next" type="button" class="primary">Next</button>
+    </div>
+
+    <main>
+      <form id="survey" novalidate hidden onsubmit="return false">
+        <div id="questions"></div>
+      </form>
+
+      <section id="thanks" class="thanks" hidden>
+        <h2>Thanks, your answers are in.</h2>
+        <p>If you think of something else, you can change your answers any time.</p>
+        <button id="reopen" type="button" class="opt">Change my answers</button>
+      </section>
+    </main>
+  </div>
+
+  <footer id="bar" class="bar" hidden>
+    <div class="wrap bar-in">
+      <div class="progress">
+        <span id="progressText">0 of 0 answered</span>
+        <div class="track"><i id="fill"></i></div>
       </div>
-    </footer>
-  
-    <dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">
-      <div class="sheet-in">
-        <div class="grab" aria-hidden="true"></div>
-        <h2 id="sheetTitle"></h2>
-        <div id="sheetCtl"></div>
-        <div class="actions">
-          <button id="skip" type="button" class="ghost">Skip</button>
-          <button id="done" type="button" class="primary">Done</button>
-        </div>
+      <button id="submit" type="button" class="primary">Submit</button>
+    </div>
+  </footer>
+
+  <dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">
+    <div class="sheet-in">
+      <div class="grab" aria-hidden="true"></div>
+      <h2 id="sheetTitle"></h2>
+      <div id="sheetCtl"></div>
+      <div class="actions">
+        <button id="skip" type="button" class="ghost">Skip</button>
+        <button id="done" type="button" class="primary">Done</button>
       </div>
-    </dialog>
-  
-    <script type="module" src="app.js"></script>
-  </body>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
 </html>
