@@ -1,1 +1,65 @@
-
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#12202B">
+    <title>Tell us about your visit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <h1>Tell us about your visit</h1>
+        <p class="lede">About two minutes. Your answers save as you go, so you can leave and come back.</p>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </div>
+    </header>
+  
+    <div class="wrap">
+      <div id="welcome" class="welcome" hidden>
+        <p id="welcomeText"></p>
+        <button id="fresh" type="button" class="link">Start fresh</button>
+      </div>
+  
+      <main>
+        <form id="survey" novalidate onsubmit="return false">
+          <div id="questions"></div>
+        </form>
+  
+        <section id="thanks" class="thanks" hidden>
+          <h2>Thanks, your answers are in.</h2>
+          <p>If you think of something else, you can change your answers any time.</p>
+          <button id="reopen" type="button" class="opt">Change my answers</button>
+        </section>
+      </main>
+    </div>
+  
+    <footer id="bar" class="bar">
+      <div class="wrap bar-in">
+        <div class="progress">
+          <span id="progressText">0 of 0 answered</span>
+          <div class="track"><i id="fill"></i></div>
+        </div>
+        <button id="submit" type="button" class="primary">Submit</button>
+      </div>
+    </footer>
+  
+    <dialog id="sheet" class="sheet" aria-labelledby="sheetTitle">
+      <div class="sheet-in">
+        <div class="grab" aria-hidden="true"></div>
+        <h2 id="sheetTitle"></h2>
+        <div id="sheetCtl"></div>
+        <div class="actions">
+          <button id="skip" type="button" class="ghost">Skip</button>
+          <button id="done" type="button" class="primary">Done</button>
+        </div>
+      </div>
+    </dialog>
+  
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
