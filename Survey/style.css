@@ -112,3 +112,28 @@ textarea:focus{border-color:var(--ink); outline:none}
 .intro-actions{padding:20px 0 8px}
 .intro-actions .primary{width:100%; min-height:56px; font-size:1.1rem}
 @media (min-width:600px){ .intro-actions .primary{width:auto; min-width:180px} }
+
+/* Matrix: rows of icon + title + description, answer columns stay on the right */
+.mx-head{
+  position:sticky; top:0; z-index:5;
+  display:grid; grid-template-columns:1fr auto; align-items:end; gap:8px;
+  background:var(--paper); padding:10px 0 8px; border-bottom:2px solid var(--ink);
+}
+.mx-hl{font-size:.85rem; color:var(--ink-soft)}
+.mx-cols{display:grid; grid-template-columns:repeat(var(--c,2),56px); gap:8px}
+.mx-head .mx-cols span{text-align:center; font:600 .95rem var(--head)}
+.mx-row{
+  display:grid; grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"title cols" "desc desc";
+  gap:6px 8px; align-items:center; padding:14px 0; border-bottom:1px solid var(--line);
+}
+.mx-title{grid-area:title; display:flex; align-items:center; gap:10px; min-width:0}
+.mx-title h3{margin:0; font:600 1rem/1.2 var(--head)}
+.mx-row .mx-cols{grid-area:cols}
+.mx-desc{grid-area:desc; margin:0; font-size:.92rem; line-height:1.45; color:var(--ink-soft)}
+.mx-icon{flex:none; width:40px; height:40px; border-radius:10px; background:var(--tint); overflow:hidden; display:grid; place-items:center}
+.mx-icon img{width:100%; height:100%; object-fit:contain}
+.mx-btn{padding:0; width:100%; min-height:48px; font-size:1.2rem; font-weight:700}
+.mx-btn.on::before{content:"\25CF"}
+.mx-btn.on[data-col="0"]::before{content:"\2713"}
+.mx-btn.on[data-col="1"]::before{content:"\2715"}
