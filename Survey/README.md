@@ -50,7 +50,7 @@ Then on GitHub: **Settings > Pages > Deploy from a branch > main / (root)**. You
 
 ## Edit the questions
 
-Question types are `rating`, `choice`, `multi` and `text`. A follow-up opens as a popup when its `when` function returns true for the parent's answer:
+Question types are `rating`, `choice`, `multi`, `text` and `matrix`. A follow-up opens as a popup when its `when` function returns true for the parent's answer:
 
 ```js
 {
@@ -88,3 +88,20 @@ View responses in the Firebase console, or export them with `gcloud firestore ex
 - Prefilling works per browser: anonymous sign-in ties answers to that device. For prefill across devices, swap `signInAnonymously` for email-link or Google sign-in in `app.js`.
 - A visitor who edits answers after submitting keeps `status: "submitted"`; edits autosave and `submitCount` goes up when they press **Update answers**.
 - Clearing browser data creates a new anonymous user, which counts as a new respondent.
+
+## The game block (`matrix`)
+
+Each row has a small icon, a short header and a paragraph. The answer columns (Yes / No) sit on the right of every row, and the column labels stay pinned to the top of the screen while you scroll the block.
+
+1. Put your PNGs in `images/games/`. Square images around 80 x 80 px or larger work well.
+2. Add one entry per game in `config.js`:
+
+```js
+{ id: "catan", icon: "images/games/catan.png", title: "Catan", text: "One paragraph about the game." }
+```
+
+- `id` must be unique and stay the same once people have answered, because it's the key in the saved data.
+- A missing image just leaves a blank tinted square.
+- `columns` can be changed (for example `["Loved it", "Not for me"]`), but keep it to two or three short labels.
+- A row can have its own `followUps`, which pop up only for that row. Put the game's name in the follow-up prompt.
+- A matrix counts as answered when every row has an answer.
