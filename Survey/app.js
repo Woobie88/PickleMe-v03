@@ -322,6 +322,14 @@ async function main() {
 
 $("#submit").addEventListener("click", submit);
 
+$("#next").addEventListener("click", () => {
+  $("#intro").hidden = true;
+  $("#introActions").hidden = true;
+  $("#survey").hidden = false;
+  $("#bar").hidden = false;
+  window.scrollTo({ top: 0 });
+});
+
 $("#reopen").addEventListener("click", () => {
   $("#thanks").hidden = true;
   $("#survey").hidden = false;
