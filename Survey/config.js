@@ -25,7 +25,7 @@ export const questions = [
     followUps: [
       {
         id: "duprFrequency",
-        when: v === "Yes",
+        when: v => v === "Yes",
         type: "rating",
         prompt: "How often should we play DUPR recorded matches?",
         max: 4,
