@@ -28,7 +28,8 @@ export const questions = [
         when: v => v === "Yes",
         type: "rating",
         prompt: "How often should we play DUPR recorded matches?",
-        max: 4,
+        options: ["Once a month", "Every 2 weeks", "Every week as we do today"],
+        placeholder: "Number of weeks per month"
         lowLabel: "Week",
         highLabel: "Month"
       }
