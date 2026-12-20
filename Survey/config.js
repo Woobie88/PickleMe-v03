@@ -189,6 +189,13 @@ export const questions = [
     ]
   },
   {
+    id: "amanda-nickname",
+    type: "choice",
+    required: true,
+    prompt: "Amanda has complained (repeatable!!!) about not having a nickname. Should she be given one?",
+    options: ["Yes", "No"]
+  },
+  {
     id: "comments",
     type: "text",
     prompt: "Anything else we should know?",
