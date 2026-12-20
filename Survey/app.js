@@ -16,7 +16,13 @@ const el = (tag, attrs = {}, ...kids) => {
   n.append(...kids);
   return n;
 };
-const isEmpty = v => v == null || v === "" || (Array.isArray(v) && v.length === 0);
+const isEmpty = v => v == null || v === "" ||
+  (Array.isArray(v) && v.length === 0) ||
+  (typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 0);
+// A matrix counts as answered only when every row has an answer.
+const isComplete = q => q.type === "matrix"
+  ? q.rows.every(r => !isEmpty(state.answers[q.id]?.[r.id]))
+  : !isEmpty(state.answers[q.id]);
 const fmt = v => (Array.isArray(v) ? v.join(", ") : String(v));
 
 const state = {
@@ -91,6 +97,44 @@ function buildControl(q, value, onChange) {
     node.append(ta);
   }
 
+  else if (q.type === "matrix") {
+    const cols = q.columns || ["Yes", "No"];
+    const css = `--c:${cols.length}`;
+    const head = el("div", { class: "mx-head", style: css },
+      el("span", { class: "mx-hl" }, q.rowLabel || ""),
+      el("div", { class: "mx-cols" }, ...cols.map(c => el("span", {}, c))));
+    const list = el("div", { class: "mx-rows" });
+    const rowBtns = {};
+    for (const r of q.rows) {
+      const icon = el("span", { class: "mx-icon" });
+      if (r.icon) {
+        const img = el("img", { src: r.icon, alt: "", width: "40", height: "40", loading: "lazy", decoding: "async" });
+        img.addEventListener("error", () => img.remove());
+        icon.append(img);
+      }
+      const group = el("div", { class: "mx-cols", role: "radiogroup", "aria-label": r.title });
+      rowBtns[r.id] = cols.map((c, i) => {
+        const b = el("button", { type: "button", class: "opt mx-btn", role: "radio", "data-col": String(i), "aria-label": `${r.title}: ${c}` });
+        b.addEventListener("click", () => { val = { ...val, [r.id]: c }; sync(val); onChange(val); });
+        group.append(b);
+        return b;
+      });
+      list.append(el("div", { class: "mx-row", style: css },
+        el("div", { class: "mx-title" }, icon, el("h3", {}, r.title)),
+        group,
+        el("p", { class: "mx-desc" }, r.text || "")));
+    }
+    sync = v => {
+      val = v || {};
+      for (const r of q.rows) rowBtns[r.id].forEach((b, i) => {
+        const on = val[r.id] === cols[i];
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-checked", String(on));
+      });
+    };
+    node.append(head, list);
+  }
+
   sync(value);
   return { node, sync };
 }
@@ -98,16 +142,29 @@ function buildControl(q, value, onChange) {
 /* ---------- Answers and follow-ups ---------- */
 
 function setAnswer(q, v, ask = true) {
+  const prev = state.answers[q.id];
   if (isEmpty(v)) delete state.answers[q.id]; else state.answers[q.id] = v;
   $(`#q-${q.id}`)?.classList.remove("invalid");
-  reconcile(q, ask && q.type !== "text");
+  reconcile(q, ask && q.type !== "text", prev);
   refresh();
   scheduleSave();
 }
 
-function reconcile(q, ask) {
+function reconcile(q, ask, prev) {
   const v = state.answers[q.id];
-  for (const f of q.followUps || []) {
+  if (q.type === "matrix") {
+    // Row-level follow-ups only pop up for the row that just changed.
+    for (const r of q.rows) {
+      const changed = prev?.[r.id] !== v?.[r.id];
+      reconcileList(r.followUps, v?.[r.id], ask && changed);
+    }
+  } else {
+    reconcileList(q.followUps, v, ask);
+  }
+}
+
+function reconcileList(list, v, ask) {
+  for (const f of list || []) {
     const active = !isEmpty(v) && f.when(v);
     if (active) {
       if (ask && isEmpty(state.answers[f.id]) && !state.dismissed.has(f.id)) enqueue(f);
@@ -171,22 +228,25 @@ function renderQuestions() {
     host.append(el("section", { class: "q", id: `q-${q.id}` },
       el("h2", { class: "prompt" }, q.prompt, q.required ? "" : el("small", {}, "Optional")),
       c.node,
-      el("p", { class: "err" }, "Please answer this question."),
+      el("p", { class: "err" }, q.type === "matrix" ? "Please answer for every row." : "Please answer this question."),
       el("div", { class: "fu", id: `fu-${q.id}` })
     ));
   }
 }
 
 function answeredFollowUps(q, out = []) {
-  for (const f of q.followUps || []) {
-    if (!isEmpty(state.answers[f.id])) out.push(f);
-    answeredFollowUps(f, out);
+  const lists = q.type === "matrix" ? q.rows.map(r => r.followUps) : [q.followUps];
+  for (const list of lists) {
+    for (const f of list || []) {
+      if (!isEmpty(state.answers[f.id])) out.push(f);
+      answeredFollowUps(f, out);
+    }
   }
   return out;
 }
 
 function refresh() {
-  const done = questions.filter(q => !isEmpty(state.answers[q.id])).length;
+  const done = questions.filter(isComplete).length;
   $("#progressText").textContent = `${done} of ${questions.length} answered`;
   $("#fill").style.width = `${(done / questions.length) * 100}%`;
   $("#submit").textContent = state.meta.submitCount ? "Update answers" : "Submit";
@@ -244,7 +304,7 @@ async function saveNow() {
 
 async function submit() {
   document.querySelectorAll(".q").forEach(s => s.classList.remove("invalid"));
-  const missing = questions.filter(q => q.required && isEmpty(state.answers[q.id]));
+  const missing = questions.filter(q => q.required && !isComplete(q));
   if (missing.length) {
     missing.forEach(q => $(`#q-${q.id}`).classList.add("invalid"));
     $(`#q-${missing[0].id}`).scrollIntoView({ behavior: "smooth", block: "center" });
