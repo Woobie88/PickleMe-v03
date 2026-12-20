@@ -44,7 +44,7 @@ export const questions = [
     columns: ["Yes", "No"],
     rows: [
       {
-        id: "game-1",
+        id: "Keep-It-Fair",
         icon: "../icons/games/Keep-It-Fair.png",
         title: "Keep It Fair",
         text: "Partner and opponent rotation, while keeping match ups balanced by DUPR.",
@@ -59,6 +59,45 @@ export const questions = [
           }
         ]
       },
+      {
+        id: "Ladder-Scramble",
+        icon: "../icons/games/Ladder-Scramble.png",
+        title: "Ladder Scramble",
+        text: "Players are ranked and grouped by DUPR into divisions, with promotion / relegation occuring after 5 rounds based on results.",
+      },
+      {
+        id: "Balance-Me-Out",
+        icon: "../icons/games/Balance-Me-Out.png",
+        title: "Balance Me Out",
+        text: "Match ups are by gender, i.e. women vs women and men vs men, with odd rounds being mixed.",
+      },
+      {
+        id: "Teams",
+        icon: "../icons/games/Teams.png",
+        title: "Teams",
+        text: "Each player is allocated to a team of 5 players, partnering only players within your team against the other 2 teams of 5.",
+      },
+      {
+        id: "Pools",
+        icon: "../icons/games/Teams.png",
+        title: "Pools",
+        text: "Players are allocated to one of 3 groups. You play and partner people only in your group. After 5 rounds, the top players by rank are allocated to group 1, etc.",
+      },
+      {
+        id: "Doubles-Pro",
+        icon: "../icons/games/Doubles-Pro.png",
+        title: "Doubles Pro",
+        text: "Players are allocated a partner that they stay with throughout the event.",
+        followUps: [
+          {
+            id: "Doubles-Pro-No",
+            when: v => v === "No",
+            type: "multi",
+            prompt: "Would your answer change if (select as many as apply)",
+            options: ["Partners were reallocated after 5 rounds", "If the event was non DUPR", "I just don't like it"]
+          }
+        ]
+      }
       { id: "game-2", icon: "images/games/game-2.png", title: "Game Two", text: "Description of the second game." },
       { id: "game-3", icon: "images/games/game-3.png", title: "Game Three", text: "Description of the third game." },
       { id: "game-4", icon: "images/games/game-4.png", title: "Game Four", text: "Description of the fourth game." },
