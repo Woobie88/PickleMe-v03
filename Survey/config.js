@@ -17,6 +17,24 @@ export const SURVEY_ID = "visit-feedback-v1";
 //    Follow-ups can have their own followUps.
 export const questions = [
   {
+    id: "dupr",
+    type: "choice",
+    required: true,
+    prompt: "Should matches continue to be recorded for DUPR?",
+    options: ["Yes", "No"],
+    followUps: [
+      {
+        id: "duprFrequency",
+        when: v === "Yes",
+        type: "rating",
+        prompt: "How often should we play DUPR recorded matches?",
+        max: 4,
+        lowLabel: "Week",
+        highLabel: "Month"
+      }
+    ]
+  },
+  {
     id: "overall",
     type: "rating",
     required: true,
