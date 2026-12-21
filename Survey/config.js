@@ -123,6 +123,35 @@ export const pages = [
     ]
   },
   {
+    title: "Doubles Pro",
+    intro: "Probably the game that elicited the most feedback through the year was Doubles Pro, where you were allocated a single partner",
+    questions: [
+      {
+        id: "doubles-pro",
+        type: "choice",
+        required: true,
+        prompt: "Should we keep it in the rotation?",
+        options: ["Yes", "No"],
+        followUps: [
+          {
+            id: "doubles-pro-no",
+            when: v => v === "No",
+            type: "multi",
+            prompt: "Would your answer change if (select multiple)",
+            options: ["A Partner redraw occured after 5 rounds", "Matches were not recorded for DUPR", "Never, I hate it"]
+          },
+          {
+            id: "doubles-pro-yes",
+            when: v => v === "Yes",
+            type: "choice",
+            prompt: "Should there be a partner redraw after 5 rounds?",
+            options: ["Yes", "No"],
+          }
+        ]
+      }
+    ]
+  },
+  {
     title: "The group",
     questions: [
       {
