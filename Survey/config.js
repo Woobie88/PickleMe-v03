@@ -62,8 +62,6 @@ export const pages = [
     intro: "Throughout the year we played the following games.",
     questions: [
       {
-        // A block of rows. Each row = icon + small header + paragraph, answered in the Yes / No columns.
-        // The answer is saved as an object: { "Keep-It-Fair": "Yes", "Pools": "No", ... }
         id: "games",
         type: "matrix",
         required: true,
@@ -72,7 +70,7 @@ export const pages = [
         columns: ["Yes", "No"],
         rows: [
           {
-            id: "Keep-It-Fair",
+            id: "keep-it-fair",
             icon: "../icons/games/Keep-It-Fair.png",
             title: "Rotations",
             text: "Focus was on rotating partners and opponents.",
@@ -97,7 +95,7 @@ export const pages = [
           {
             id: "ladder-scramble",
             icon: "../icons/games/Ladder-Scramble.png",
-            title: "Ladder-Scramble",
+            title: "Ladder Scramble",
             text: "Players were divided into 3 groups based on DUPR. After 5 rounds, 2 were promoted and 2 relegated."
           },
           {
@@ -124,7 +122,7 @@ export const pages = [
   },
   {
     title: "Doubles Pro",
-    intro: "Probably the game that elicited the most feedback through the year was Doubles Pro, where you were allocated a single partner",
+    intro: "Probably the game that elicited the most feedback through the year was Doubles Pro, where you were allocated a single partner.",
     questions: [
       {
         id: "doubles-pro",
@@ -137,8 +135,8 @@ export const pages = [
             id: "doubles-pro-no",
             when: v => v === "No",
             type: "multi",
-            prompt: "Would your answer change if (select multiple)",
-            options: ["A Partner redraw occured after 5 rounds", "Matches were not recorded for DUPR", "Never, I hate it"]
+            prompt: "Would your answer change if... (select all that apply)",
+            options: ["A Partner redraw occurred after 5 rounds", "Matches were not recorded for DUPR", "No, my answer would stay the same"]
           },
           {
             id: "doubles-pro-yes",
@@ -152,25 +150,55 @@ export const pages = [
     ]
   },
   {
-    title: "The group",
+    title: "King Of The Court",
+    intro: "We only played 1 King Of The Court type game during the year. The game we played was called Survivor.",
     questions: [
       {
-        id: "year",
-        type: "rating",
+        id: "king-of-the-court",
+        type: "matrix",
         required: true,
-        prompt: "Overall, how was our 2026?",
-        max: 5,
-        lowLabel: "Poor",
-        highLabel: "Great",
-        followUps: [
+        prompt: "Should we add these into the rotation to give us more game variety?",
+        rowLabel: "Game",
+        columns: ["Yes", "No"],
+        rows: [
           {
-            id: "year_issues",
-            when: v => v <= 2,
-            type: "text",
-            prompt: "What should we have done differently?",
-            placeholder: "Don’t hold back"
-          }
+            id: "kings-queens",
+            icon: "../icons/games/Kings-Queens.png",
+            title: "Kings and Queens",
+            text: "Traditional king of the court played everywhere.",
+          },
+          {
+            id: "survivor",
+            icon: "../icons/games/Survivor.png",
+            title: "Survivor",
+            text: "Winners stay together on top court only."
+          },
+          {
+            id: "bridge-the-gap",
+            icon: "../icons/games/Bridge-The-Gap.png",
+            title: "Bridge The Gap",
+            text: "Winners go up a court, losers go down, just like King Of The Court. BUT, pairings on those courts is balanced out by DUPR in order to get the best matchup."
+          },
+          {
+            id: "snakes-and-ladders",
+            icon: "../icons/games/Snakes-And-Ladders.png",
+            title: "Snakes And Ladders",
+            text: "Similar to King Of The Court, except if you lose on the top court you are relegated to the bottom ranked court."
+          },
         ]
+      }
+    ]
+  },
+  {
+    title: "Rx3",
+    intro: "During the year, there was a booking issue where we had 12 players available for 2 courts. We played Rx3, a 3-person team event where players rotate on and off every game, playing to an aggregate of 5 points. It is a NON DUPR type game.",
+    questions: [
+      {
+        id: "rx3",
+        type: "choice",
+        required: true,
+        prompt: "Should we play this game on the odd occasion, like at Christmas or some other event?",
+        options: ["Yes", "No"]
       }
     ]
   },
@@ -180,7 +208,7 @@ export const pages = [
       {
         id: "next",
         type: "text",
-        prompt: "What should we change or try in 2027?",
+        prompt: "I have other games, BUT is there anything else you would like in 2027?",
         placeholder: "Optional"
       }
     ]
