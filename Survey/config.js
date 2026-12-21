@@ -57,8 +57,8 @@ export const pages = [
             columns: ["Yes", "No"],
             rows: [
               {
-                id: "game-1",
-                icon: "images/games/game-1.png",
+                id: "Keep-It-Fair",
+                icon: "../icons/games/Keep-It-Fair.png",
                 title: "Game One",
                 text: "Replace this with a short paragraph describing the game, how it plays and when we played it.",
                 // Optional popup for this row only. Shown when the answer matches.
@@ -72,10 +72,30 @@ export const pages = [
                   }
                 ]
               },
-              { id: "game-2", icon: "images/games/game-2.png", title: "Game Two", text: "Description of the second game." },
-              { id: "game-3", icon: "images/games/game-3.png", title: "Game Three", text: "Description of the third game." },
-              { id: "game-4", icon: "images/games/game-4.png", title: "Game Four", text: "Description of the fourth game." },
-              { id: "game-5", icon: "images/games/game-5.png", title: "Game Five", text: "Description of the fifth game." }
+              { 
+                id: "Pools", 
+                icon: "../icons/games/Pools.png", 
+                title: "Game Two", 
+                text: "Description of the second game." 
+              },
+              { 
+                id: "Ladder-Scramble", 
+                icon: "../icons/games/Ladder-Scramble.png", 
+                title: "Game Three", 
+                text: "Description of the third game." 
+              },
+              { 
+                id: "Balance-Me-Out", 
+                icon: "../icons/games/Balance-Me-Out.png", 
+                title: "Game Four", 
+                text: "Description of the fourth game." 
+              },
+              { 
+                id: "Rotating-Partners", 
+                icon: "../icons/games/Rotating-Partners.png", 
+                title: "Game Five", 
+                text: "Description of the fifth game." 
+              }
             ]
           }
     ]
