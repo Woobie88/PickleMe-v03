@@ -23,8 +23,6 @@ export const pages = [
     intro: "Outside of moving to 3 courts, probably our biggest change was we started recording each week's results in DUPR.",
     questions: [
           {
-            // A block of rows. Each row = icon + small header + paragraph, answered in the Yes / No columns.
-            // The answer is saved as an object: { "game-1": "Yes", "game-2": "No", ... }
             id: "dupr",
             type: "choice",
             required: true,
@@ -59,8 +57,8 @@ export const pages = [
         ]
   },
   {
-    title: "The games",
-    intro: "Be honest. A “No” is useful to me.",
+    title: "The games we played",
+    intro: "Throughout the year we played the following games.",
     questions: [
           {
             // A block of rows. Each row = icon + small header + paragraph, answered in the Yes / No columns.
@@ -75,42 +73,49 @@ export const pages = [
               {
                 id: "Keep-It-Fair",
                 icon: "../icons/games/Keep-It-Fair.png",
-                title: "Game One",
-                text: "Replace this with a short paragraph describing the game, how it plays and when we played it.",
+                title: "Rotations",
+                text: "Focus was on rotating partners and opponents.",
                 // Optional popup for this row only. Shown when the answer matches.
                 followUps: [
                   {
-                    id: "game-1_why",
+                    id: "keep-it-fair-yes",
+                    when: v => v === "Yes",
+                    type: "choice",
+                    prompt: "Should DUPR be incorporated to ensure partnerships and match ups are balanced?",
+                    options: ["Yes, balance matches", "No, just rotate"]
+                  },
+                  {
+                    id: "keep-it-fair-no",
                     when: v => v === "No",
-                    type: "text",
-                    prompt: "Game One: what didn’t work for you?",
-                    placeholder: "Be honest, that’s the point"
-                  }
+                    type: "choice",
+                    prompt: "Would your answer change if the matches were balanced by DUPR?",
+                    options: ["Yes, balance matches", "No, just rotate"]
+                  },
                 ]
+              },
+              { 
+                id: "Promotion and Relegation", 
+                icon: "../icons/games/Ladder-Scramble.png", 
+                title: "Ladder-Scramble", 
+                text: "Players were divided into 3 groups based on DUPR. After 5 rounds, 2 were promoted and 2 relegated." 
               },
               { 
                 id: "Pools", 
                 icon: "../icons/games/Pools.png", 
-                title: "Game Two", 
-                text: "Description of the second game." 
-              },
-              { 
-                id: "Ladder-Scramble", 
-                icon: "../icons/games/Ladder-Scramble.png", 
-                title: "Game Three", 
-                text: "Description of the third game." 
+                title: "Pools", 
+                text: "Players were allocated to a group based on a draft. After 5 rounds, the top 5 were allocated to court 1, etc." 
               },
               { 
                 id: "Balance-Me-Out", 
                 icon: "../icons/games/Balance-Me-Out.png", 
-                title: "Game Four", 
-                text: "Description of the fourth game." 
+                title: "Gender Based", 
+                text: "Works when we have a ratio by gender of 3:2. In each 5 round block, 3 matches would be male / male and femnale / female, while 2 rounds would be mixed." 
               },
               { 
-                id: "Rotating-Partners", 
-                icon: "../icons/games/Rotating-Partners.png", 
-                title: "Game Five", 
-                text: "Description of the fifth game." 
+                id: "Teams", 
+                icon: "../icons/games/Teams.png", 
+                title: "Teams", 
+                text: "Players are drafted into a team, whereby you partner ONLY players in your team against other teams, i.e. Team A players vs Team 2 & Team 3." 
               }
             ]
           }
