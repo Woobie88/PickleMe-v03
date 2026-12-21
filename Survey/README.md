@@ -105,3 +105,12 @@ Each row has a small icon, a short header and a paragraph. The answer columns (Y
 - `columns` can be changed (for example `["Loved it", "Not for me"]`), but keep it to two or three short labels.
 - A row can have its own `followUps`, which pop up only for that row. Put the game's name in the follow-up prompt.
 - A matrix counts as answered when every row has an answer.
+
+## Pages
+
+Questions are grouped into `pages` in `config.js`. Each page has a `title` (its heading), an optional `intro` line and a list of `questions`.
+
+- The bar at the bottom has **Back**, a page counter and **Next**. On the last page Next becomes **Submit** (or **Update answers** for someone who has already submitted).
+- **Next** checks the required questions on the current page. **Submit** checks every page and jumps back to the first one with something missing.
+- Back on the first page returns to the intro screen.
+- Answers autosave as people move between pages. Returning visitors start at the intro and see their saved answers on each page.

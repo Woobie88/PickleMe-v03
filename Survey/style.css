@@ -128,7 +128,7 @@ textarea:focus{border-color:var(--ink); outline:none}
   gap:6px 8px; align-items:center; padding:14px 0; border-bottom:1px solid var(--line);
 }
 .mx-title{grid-area:title; display:flex; align-items:center; gap:10px; min-width:0}
-.mx-title h3{margin:0; font:600 1rem/1.2 var(--head)}
+.mx-title h4{margin:0; font:600 1rem/1.2 var(--head)}
 .mx-row .mx-cols{grid-area:cols}
 .mx-body{grid-area:desc; min-width:0}
 .mx-body .fu{margin-top:10px}
@@ -139,3 +139,13 @@ textarea:focus{border-color:var(--ink); outline:none}
 .mx-btn.on::before{content:"\25CF"}
 .mx-btn.on[data-col="0"]::before{content:"\2713"}
 .mx-btn.on[data-col="1"]::before{content:"\2715"}
+
+/* Pages */
+.page-title{font:700 clamp(1.7rem,7vw,2.3rem)/1.1 var(--head); letter-spacing:-.02em; margin:22px 0 4px}
+.page-intro{margin:8px 0 0; color:var(--ink-soft)}
+.bar .ghost{min-height:52px; padding:0 16px}
+.bar .primary{min-width:104px}
+/* Once the survey starts, the main title shrinks to a small label above the page heading */
+body.started .top{padding-bottom:0}
+body.started h1{font:600 .95rem/1.2 var(--body); letter-spacing:0; color:var(--ink-soft); margin:0}
+body.started .status{margin-top:4px}

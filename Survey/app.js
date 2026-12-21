@@ -4,7 +4,9 @@ import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, setDoc, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { firebaseConfig, SURVEY_ID, questions } from "./config.js";
+import { firebaseConfig, SURVEY_ID, pages } from "./config.js";
+
+const questions = pages.flatMap(p => p.questions);
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (tag, attrs = {}, ...kids) => {
@@ -120,7 +122,7 @@ function buildControl(q, value, onChange) {
         return b;
       });
       list.append(el("div", { class: "mx-row", style: css },
-        el("div", { class: "mx-title" }, icon, el("h3", {}, r.title)),
+        el("div", { class: "mx-title" }, icon, el("h4", {}, r.title)),
         group,
         el("div", { class: "mx-body" },
           el("p", { class: "mx-desc" }, r.text || ""),
@@ -224,16 +226,22 @@ $("#skip").addEventListener("click", () => sheet.close());
 function renderQuestions() {
   const host = $("#questions");
   host.replaceChildren();
-  for (const q of questions) {
-    const c = buildControl(q, state.answers[q.id], v => setAnswer(q, v));
-    controls[q.id] = c;
-    host.append(el("section", { class: "q", id: `q-${q.id}` },
-      el("h2", { class: "prompt" }, q.prompt, q.required ? "" : el("small", {}, "Optional")),
-      c.node,
-      el("p", { class: "err" }, q.type === "matrix" ? "Please answer for every row." : "Please answer this question."),
-      el("div", { class: "fu", id: `fu-${q.id}` })
-    ));
-  }
+  pages.forEach((p, pi) => {
+    const page = el("div", { class: "page", id: `page-${pi}`, hidden: true },
+      el("h2", { class: "page-title" }, p.title));
+    if (p.intro) page.append(el("p", { class: "page-intro" }, p.intro));
+    for (const q of p.questions) {
+      const c = buildControl(q, state.answers[q.id], v => setAnswer(q, v));
+      controls[q.id] = c;
+      page.append(el("section", { class: "q", id: `q-${q.id}` },
+        el("h3", { class: "prompt" }, q.prompt, q.required ? "" : el("small", {}, "Optional")),
+        c.node,
+        el("p", { class: "err" }, q.type === "matrix" ? "Please answer for every row." : "Please answer this question."),
+        el("div", { class: "fu", id: `fu-${q.id}` })
+      ));
+    }
+    host.append(page);
+  });
 }
 
 function answeredIn(list, out = []) {
@@ -254,10 +262,7 @@ function followUpItem(f) {
 }
 
 function refresh() {
-  const done = questions.filter(isComplete).length;
-  $("#progressText").textContent = `${done} of ${questions.length} answered`;
-  $("#fill").style.width = `${(done / questions.length) * 100}%`;
-  $("#submit").textContent = state.meta.submitCount ? "Update answers" : "Submit";
+  updateNav();
 
   for (const q of questions) {
     if (q.type === "matrix") {
@@ -310,13 +315,77 @@ async function saveNow() {
   }
 }
 
-async function submit() {
+/* ---------- Pages ---------- */
+
+let pageIndex = -1;          // -1 = intro screen
+let hasWelcome = false;
+
+function updateNav() {
+  if (pageIndex < 0) return;
+  const last = pageIndex === pages.length - 1;
+  $("#submit").textContent = last ? (state.meta.submitCount ? "Update answers" : "Submit") : "Next";
+  $("#progressText").textContent = `Page ${pageIndex + 1} of ${pages.length}`;
+  $("#fill").style.width = `${((pageIndex + 1) / pages.length) * 100}%`;
+}
+
+function showPage(i) {
+  pageIndex = i;
+  pages.forEach((_, k) => { $(`#page-${k}`).hidden = k !== i; });
+  updateNav();
+  window.scrollTo({ top: 0 });
+}
+
+function startSurvey() {
+  $("#intro").hidden = true;
+  $("#introActions").hidden = true;
+  $("#welcome").hidden = true;
+  $("#survey").hidden = false;
+  $("#bar").hidden = false;
+  document.body.classList.add("started");
+  showPage(0);
+}
+
+function goIntro() {
+  pageIndex = -1;
+  $("#intro").hidden = false;
+  $("#introActions").hidden = false;
+  $("#welcome").hidden = !hasWelcome;
+  $("#survey").hidden = true;
+  $("#bar").hidden = true;
+  document.body.classList.remove("started");
+  window.scrollTo({ top: 0 });
+}
+
+const missingIn = list => list.filter(q => q.required && !isComplete(q));
+
+function flagMissing(missing) {
   document.querySelectorAll(".q").forEach(s => s.classList.remove("invalid"));
-  const missing = questions.filter(q => q.required && !isComplete(q));
-  if (missing.length) {
-    missing.forEach(q => $(`#q-${q.id}`).classList.add("invalid"));
-    $(`#q-${missing[0].id}`).scrollIntoView({ behavior: "smooth", block: "center" });
-    return;
+  missing.forEach(q => $(`#q-${q.id}`).classList.add("invalid"));
+  $(`#q-${missing[0].id}`).scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function onPrimary() {
+  if (pageIndex < pages.length - 1) {
+    const missing = missingIn(pages[pageIndex].questions);
+    if (missing.length) return flagMissing(missing);
+    showPage(pageIndex + 1);
+  } else {
+    submit();
+  }
+}
+
+function onBack() {
+  if (pageIndex <= 0) goIntro(); else showPage(pageIndex - 1);
+}
+
+async function submit() {
+  // Check every page; jump to the first one with a required question unanswered.
+  for (let p = 0; p < pages.length; p++) {
+    const missing = missingIn(pages[p].questions);
+    if (missing.length) {
+      if (p !== pageIndex) showPage(p);
+      return flagMissing(missing);
+    }
   }
   const prev = { ...state.meta };
   state.meta.status = "submitted";
@@ -328,7 +397,6 @@ async function submit() {
   if (!ok) { state.meta = prev; return; }
   $("#survey").hidden = true;
   $("#bar").hidden = true;
-  $("#welcome").hidden = true;
   $("#thanks").hidden = false;
   window.scrollTo({ top: 0 });
   refresh();
@@ -383,26 +451,21 @@ async function main() {
   refresh();
 
   if (welcome) {
+    hasWelcome = true;
     $("#welcomeText").textContent = welcome;
     $("#welcome").hidden = false;
   }
 }
 
-$("#submit").addEventListener("click", submit);
-
-$("#next").addEventListener("click", () => {
-  $("#intro").hidden = true;
-  $("#introActions").hidden = true;
-  $("#survey").hidden = false;
-  $("#bar").hidden = false;
-  window.scrollTo({ top: 0 });
-});
+$("#submit").addEventListener("click", onPrimary);
+$("#back").addEventListener("click", onBack);
+$("#next").addEventListener("click", startSurvey);
 
 $("#reopen").addEventListener("click", () => {
   $("#thanks").hidden = true;
   $("#survey").hidden = false;
   $("#bar").hidden = false;
-  window.scrollTo({ top: 0 });
+  showPage(0);
 });
 
 $("#fresh").addEventListener("click", () => {
@@ -412,6 +475,7 @@ $("#fresh").addEventListener("click", () => {
   state.queue = [];
   state.meta.status = "draft";
   questions.forEach(q => controls[q.id].sync(undefined));
+  hasWelcome = false;
   $("#welcome").hidden = true;
   refresh();
   scheduleSave();
