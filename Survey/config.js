@@ -19,6 +19,21 @@ export const SURVEY_ID = "visit-feedback-v1";
 // the Next button becomes Submit on the last page.
 export const pages = [
   {
+    title: "DUPR recording",
+    intro: "Outside of moving to 3 courts, probably our biggest change was we started recording each week's results in DUPR.",
+    questions: [
+          {
+            // A block of rows. Each row = icon + small header + paragraph, answered in the Yes / No columns.
+            // The answer is saved as an object: { "game-1": "Yes", "game-2": "No", ... }
+            id: "dupr",
+            type: "choice",
+            required: true,
+            prompt: "Should we continue with DUPR and, if so, how often should we record results?",
+            options: ["Weekly", "Every 2 weeks", "Once a month", "Never"]
+          }
+        ]
+  },
+  {
     title: "The games",
     intro: "Be honest. A “No” is useful to me.",
     questions: [
