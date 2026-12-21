@@ -28,8 +28,17 @@ export const pages = [
             id: "dupr",
             type: "choice",
             required: true,
-            prompt: "Should we continue with DUPR and, if so, how often should we record results?",
-            options: ["Weekly", "Every 2 weeks", "Once a month", "Never"]
+            prompt: "Should we continue recording for DUPR?",
+            options: ["Yes", "No"],
+            followUps: [
+                  {
+                    id: "dupr-frequency",
+                    when: v => v === "Yes",
+                    type: "choice",
+                    prompt: "How often should we record matches for DUPR ratings?",
+                    options: ["Weekly", "Every 2 weeks", "Once a month"]
+                  }
+                ]
           }
         ]
   },
