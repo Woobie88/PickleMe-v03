@@ -37,6 +37,22 @@ export const pages = [
                     type: "choice",
                     prompt: "How often should we record matches for DUPR ratings?",
                     options: ["Weekly", "Every 2 weeks", "Once a month"]
+                  },
+                  {
+                    id: "dupr-no",
+                    when: v => v === "No",
+                    type: "choice",
+                    prompt: "Would your answer change if DUPR was just done periodically, i.e. NOT weekly?",
+                    options: ["Yes", "No"],
+                    followUps: [
+                      {
+                        id: "dupr-yes",
+                        when: v => v === "Yes",
+                        type: "choice",
+                        prompt: "How often should we record matches for DUPR ratings?",
+                        options: ["Weekly", "Every 2 weeks", "Once a month"]
+                      }
+                    ]
                   }
                 ]
           }
