@@ -28,7 +28,7 @@ export const pages = [
             id: "dupr",
             type: "choice",
             required: true,
-            prompt: "Should we continue recording for DUPR?",
+            prompt: "Should we continue recording matches for DUPR?",
             options: ["Yes", "No"],
             followUps: [
                   {
