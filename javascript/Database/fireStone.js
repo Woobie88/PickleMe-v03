@@ -84,6 +84,18 @@ window.updateEventInFirestore = async function(eventId, updatedData) {
   await updateDoc(eventDocRef, updatedData);
 };
 
+window.fetchUsersFromFirestore = async function(eventId) {
+  const db = window.db;
+
+  const usersQuery = query(
+    collection(db, "userAccess"),
+    where("EventID", "==", eventId),
+    where("Role", "==", "User")
+  );
+  const snapshot = await getDocs(usersQuery);
+  return snapshot.docs.map(doc => doc.data());
+};
+
 window.fetchPlayersFromFirestore = async function(eventId, playerVersion) {
   const db = window.db;
 
