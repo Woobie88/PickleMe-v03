@@ -93,9 +93,6 @@ window.fetchUsersFromFirestore = async function(eventId) {
     where("Role", "==", "User")
   );
 
-  console.log("eventId:", JSON.stringify(eventId), typeof eventId);
-console.log("matches:", snapshot.size);
-
   const snapshot = await getDocs(usersQuery);
   return snapshot.docs.map(doc => doc.data());
 };

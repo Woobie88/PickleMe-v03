@@ -20,3 +20,6 @@ function renderHostManagementScreen(payload) {
   
   document.getElementById('ah-event-name').innerText = eventName || 'No Event Name';
 }
+
+const userAccess = await window.fetchUsersFromFirestore(eventId);
+const payload = { ...otherData, userAccess };
