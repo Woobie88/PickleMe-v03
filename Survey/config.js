@@ -1,8 +1,8 @@
 // 1. Paste your Firebase web-app config here (Project settings > Your apps).
 //    These values are not secrets; Firestore security rules protect the data.
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-export firebaseConfig = {
-  apiKey: "AIzaSyAgn243RAAjeXauxHasogVAYBthAJcKs2k",
+export const firebaseConfig = {
+  apiKey: "AIzaSy…",
   authDomain: "picklemania-431d0.firebaseapp.com",
   projectId: "picklemania-431d0",
   storageBucket: "picklemania-431d0.firebasestorage.app",
