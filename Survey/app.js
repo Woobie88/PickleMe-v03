@@ -444,7 +444,7 @@ async function main() {
       setStatus("Couldn’t reach the database, so answers won’t be saved.", true);
     }
   } else {
-    setStatus("Demo mode: add your Firebase config in config.js to save answers.");
+    setStatus("Our 2026 year in review.");
   }
 
   renderQuestions();
