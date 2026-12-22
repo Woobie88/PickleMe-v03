@@ -149,7 +149,7 @@ function navigateToScreen(screenId) {
       renderAddEventDetailScreen();
       break;
     case 'host-management':
-      renderHostManagementScreen();
+      renderHostManagementScreen(window.cachedUserUniverse);
       break;
     case 'pairing-method':
       renderPairingMethodScreen(window.cachedUserUniverse);
