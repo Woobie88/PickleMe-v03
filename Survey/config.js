@@ -1,10 +1,14 @@
 // 1. Paste your Firebase web-app config here (Project settings > Your apps).
 //    These values are not secrets; Firestore security rules protect the data.
-export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_APP_ID"
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+export firebaseConfig = {
+  apiKey: "AIzaSyAgn243RAAjeXauxHasogVAYBthAJcKs2k",
+  authDomain: "picklemania-431d0.firebaseapp.com",
+  projectId: "picklemania-431d0",
+  storageBucket: "picklemania-431d0.firebasestorage.app",
+  messagingSenderId: "519244971332",
+  appId: "1:519244971332:web:c90c1fd039263e38eaeb11",
+  measurementId: "G-NBLNSZSCZP"
 };
 
 // Change this when you publish a new version of the survey, so old
