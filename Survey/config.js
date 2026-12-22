@@ -203,6 +203,28 @@ export const pages = [
     ]
   },
   {
+    title: "Block Winners",
+    intro: "It’s been suggested that we recognise the winners of each block of events, e.g. month, etc.",
+    questions: [
+      {
+        id: "best-and-fairest",
+        type: "choice",
+        required: true,
+        prompt: "Should we have a block of events overall winner?",
+        options: ["Yes", "No"],
+        followUps: [
+          {
+            id: "best-and-fairest-yes",
+            when: v => v === "Yes",
+            type: "choice",
+            prompt: "How often should we do this?",
+            options: ["Monthly", "Quarterly", "Twice a year", "Once a year"]
+          }
+        ]
+      }
+    ]
+  },
+  {
     title: "Looking ahead",
     questions: [
       {
