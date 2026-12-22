@@ -251,6 +251,7 @@ function enableLongHoldToActivate(containerId) {
 
           window.cachedUserUniverse.players = [];
           window.cachedUserUniverse.draw = [];
+          window.cachedUserUniverse.userAccess = [];
 
           // ------------------------------------------------------
           // Re-render event cards
