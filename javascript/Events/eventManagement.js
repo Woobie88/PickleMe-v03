@@ -49,8 +49,7 @@ async function renderUserAccessList({ silent = false } = {}) {
     getContentHtml: user => `
       <h3>${escapeText(displayName(user))}</h3>
       <p class="card-meta-line">${user.Role === 'Host' ? 'Host' : 'Assistant Host'}</p>
-      ${user.Role === 'Host' ? '' :
-        `<button class="btn-secondary" onclick="removeUserAccess('${user.docId}')">Delete</button>`}
+      
     `
   });
 }
