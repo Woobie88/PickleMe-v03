@@ -53,42 +53,6 @@ async function renderUserAccessList({ silent = false } = {}) {
         `<button class="btn-secondary" onclick="removeUserAccess('${user.docId}')">Delete</button>`}
     `
   });
-  renderEntityCards({
-    containerId: 'active-players-list',
-    entityName: 'players',
-    records: players,
-    activeEventId: payload.activeEventId,
-    emptyMessage: 'No Players Found',
-    extraFilter: () => true,
-    sortFn: (a, b) => {
-      const duprDiff = (parseFloat(b.DUPR) || 0) - (parseFloat(a.DUPR) || 0);
-      if (duprDiff !== 0) return duprDiff;
-      return (parseFloat(a.RandomNumber) || 0) - (parseFloat(b.RandomNumber) || 0);
-    },
-    getIcon: (player, index) => {
-      const seedNumber = index + 1;
-      const seedUrl = playerSeeds['seed-' + seedNumber];
-      return seedUrl || '🎾';
-    },
-    getCardId: (player) => player.PlayerID,
-    getExtraClass: (player) => { // NEW
-      const issue = getPlayerIssue(player);
-      if (!issue) return '';
-      return issue.type === 'unavailable' ? 'player-unavailable' : 'dupr-warning';
-    },
-    getContentHtml: (player) => {
-      const issue = getPlayerIssue(player);
-      const secondLine = issue
-        ? issue.message
-        : `${player.DUPRId || 'N/A'} ${player.DUPR ? ' || DUPR ' + player.DUPR : '0'}`;
-
-      return `
-        <h3>${player.Name || 'Unnamed Player'}</h3>
-        <p class="card-meta-line">${secondLine}</p>
-      `;
-    },
-    getOnClick: (player) => `viewPlayerDetail('${player.PlayerID}')`
-  });
 }
 
 async function removeUserAccess(docId) {
