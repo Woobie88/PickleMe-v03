@@ -20,3 +20,18 @@ function renderHostManagementScreen(payload) {
   
   document.getElementById('ah-event-name').innerText = eventName || 'No Event Name';
 }
+
+async function loadUserAccess() {
+  const eventId = window.cachedUserUniverse.activeEventId;
+  if (!eventId) return;
+
+  try {
+    const users = await window.fetchUsersFromFirestore(eventId);
+    // ignore the result if the active event changed while loading
+    if (window.cachedUserUniverse.activeEventId !== eventId) return;
+    window.cachedUserUniverse.userAccess = users;
+    console.log("userAccess loaded:", users.length);
+  } catch (err) {
+    console.error("Failed to load userAccess:", err);
+  }
+}

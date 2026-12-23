@@ -78,6 +78,14 @@ function navigateToScreen(screenId) {
   }
   const payload = window.cachedUserUniverse;
   switch (screenId) {
+    case 'host-management':
+      loadUserAccess().then(() => {
+        // only render if you're still on this screen
+        if (window.currentScreenId === 'host-management') {
+          renderHostManagementScreen(window.cachedUserUniverse);
+        }
+      });
+      break;
     case 'players':
       renderPlayerCards(payload);
       break;
