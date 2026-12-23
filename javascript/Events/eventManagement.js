@@ -14,14 +14,6 @@ function toggleEventManagementFabMenu() {
 
 // ---------- HOST MANAGEMENT SCREEN ----------
 
-const hosts = {
-  "host-1": "../icons/hosts/1.png",
-  "host-2": "../icons/hosts/2.png",
-  "host-3": "../icons/hosts/3.png",
-  "host-4": "../icons/hosts/4.png",
-  "host-5": "../icons/hosts/5.png"
-};
-
 async function renderUserAccessList({ silent = false } = {}) {
   const payload = window.cachedUserUniverse;
   const eventId = payload.activeEventId;
