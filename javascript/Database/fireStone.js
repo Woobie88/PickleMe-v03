@@ -89,8 +89,7 @@ window.fetchUsersFromFirestore = async function(eventId) {
 
   const usersQuery = query(
     collection(db, "userAccess"),
-    where("EventID", "==", eventId),
-    where("Role", "==", "User")
+    where("EventID", "==", eventId)
   );
 
   const snapshot = await getDocs(usersQuery);
