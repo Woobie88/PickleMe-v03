@@ -12,13 +12,42 @@ function toggleEventManagementFabMenu() {
   label.style.display = isOpen ? 'none' : 'block';
 }
 
-function renderHostManagementScreen(payload) {
-  const activeEventId = payload.activeEventId;
-  const activeEvent = payload.events.find(e => String(e.EventID) === String(activeEventId));
+function renderUserAccessList() {
+  const container = document.getElementById('user-access-list');
+  if (!container) return;
 
-  const eventName = activeEvent?.EventName;
-  
-  document.getElementById('ah-event-name').innerText = eventName || 'No Event Name';
+  const users = window.cachedUserUniverse.userAccess || [];
+  container.innerHTML = users.length ? '' : '<p>No users yet.</p>';
+
+  users.forEach(user => {
+    const card = document.createElement('div');
+    card.className = 'app-card';
+    card.style.justifyContent = 'space-between';
+
+    const name = document.createElement('span');
+    name.textContent = user.UserName || user.Name || user.UserEmail;
+
+    const btn = document.createElement('button');
+    btn.className = 'btn-secondary';
+    btn.textContent = 'Delete';
+    btn.onclick = async () => {
+      if (!confirm(`Remove ${name.textContent} from this event?`)) return;
+      btn.disabled = true;
+      try {
+        await window.deleteUserAccessInFirestore(user.docId);
+        window.cachedUserUniverse.userAccess =
+          window.cachedUserUniverse.userAccess.filter(u => u.docId !== user.docId);
+        renderUserAccessList();
+      } catch (err) {
+        console.error("Failed to delete user access:", err);
+        alert("Couldn't remove that user.");
+        btn.disabled = false;
+      }
+    };
+
+    card.append(name, btn);
+    container.appendChild(card);
+  });
 }
 
 async function loadUserAccess() {

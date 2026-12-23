@@ -83,6 +83,7 @@ function navigateToScreen(screenId) {
         // only render if you're still on this screen
         if (window.currentScreenId === 'host-management') {
           renderHostManagementScreen(window.cachedUserUniverse);
+          renderUserAccessList();
         }
       });
       break;

@@ -94,7 +94,11 @@ window.fetchUsersFromFirestore = async function(eventId) {
   );
 
   const snapshot = await getDocs(usersQuery);
-  return snapshot.docs.map(doc => doc.data());
+  return snapshot.docs.map(d => ({ ...d.data(), docId: d.id }));
+};
+
+window.deleteUserAccessInFirestore = async function(docId) {
+  await deleteDoc(doc(window.db, "userAccess", docId));
 };
 
 window.fetchPlayersFromFirestore = async function(eventId, playerVersion) {
