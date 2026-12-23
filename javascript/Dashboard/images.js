@@ -157,6 +157,14 @@ const ladderRankings = {
   "rank-60": "../icons/rankings/60.png"
 };
 
+const hosts = {
+  "host-1": "../icons/hosts/1.png",
+  "host-2": "../icons/hosts/2.png",
+  "host-3": "../icons/hosts/3.png",
+  "host-4": "../icons/hosts/4.png",
+  "host-5": "../icons/hosts/5.png"
+};
+
 const byeImage = "../icons/courts/bye.png";
 
 // Used in player summary and events as icons
