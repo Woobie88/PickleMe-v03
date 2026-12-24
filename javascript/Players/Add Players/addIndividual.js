@@ -37,6 +37,9 @@ function runIndDuprLookup(name) {
     duprField.value = match.DUPR;
     statusEl.innerText = `Matched: ${match.DUPRId} (DUPR ${match.DUPR})`;
     statusEl.style.color = 'var(--accent)';
+
+    window.cachedUserUniverse.genders ??= {};
+    window.cachedUserUniverse.genders[match.DUPRId] = match.Gender;
   }
 }
 
@@ -75,7 +78,7 @@ async function commitIndividualAdd() {
     FirstName: firstName,
     DUPRId: duprId,
     DUPR: duprRating,
-    Gender: "Unknown",
+    Gender: window.cachedUserUniverse.genders?.[duprId] || "Unknown",
     RandomNumber: Math.random(),
     Team: null,
     playerExclude: 'No',
