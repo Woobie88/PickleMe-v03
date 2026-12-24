@@ -329,16 +329,18 @@
         </div>
       
         <!-- Modal to add host -->
-        <dialog id="add-host-dialog" style="width: 90%; max-width: 360px; border: none; border-radius: 12px; padding: 16px;">
-          <h3>Add Host</h3>
+        <dialog id="add-host-dialog" style="position: fixed; inset: 0; margin: auto; height: fit-content; width: 90%; max-width: 360px; box-sizing: border-box; border: none; border-radius: 12px; padding: 20px;">
+          <h3 style="margin: 0 0 14px;">Add Host</h3>
           <input type="text" id="add-host-name" placeholder="Start typing a name" autocomplete="off"
                 oninput="searchHostName()" style="width: 100%; box-sizing: border-box; padding: 10px;">
-          <div id="add-host-matches"></div>
-          <p id="add-host-message"></p>
-          <button type="button" class="btn-secondary" onclick="document.getElementById('add-host-dialog').close()">Cancel</button>
-          <button type="button" class="btn-secondary" id="add-host-save" onclick="saveNewHost()" disabled>Add</button>
+          <div id="add-host-matches" style="margin-top: 8px;"></div>
+          <p id="add-host-message" style="margin: 8px 0 0;"></p>
+          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+            <button type="button" class="btn-secondary" onclick="document.getElementById('add-host-dialog').close()">Cancel</button>
+            <button type="button" class="btn-secondary" id="add-host-save" onclick="saveNewHost()" disabled>Add</button>
+          </div>
         </dialog>
-        
+
       </section>
 
 
