@@ -85,7 +85,7 @@ async function createNewEvent() {
       "DUPR Limit": duprLimit,
       DUPRMatchUpDelta: 0,
       DUPRTeamDelta: 0,
-      DrawWeighting: 0,
+      DrawWeighting: 2,
       EventDate: eventDate,
       EventID: eventID,
       EventLocation: eventLocation,
