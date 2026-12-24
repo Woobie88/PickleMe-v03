@@ -67,6 +67,7 @@ async function renderUserAccessList({ silent = false } = {}) {
     `
   });
   closeEventManagementFabMenu();
+  updateAddHostButton();
 }
 
 async function removeUserAccess(docId) {
@@ -95,4 +96,95 @@ async function loadUserAccess() {
   } catch (err) {
     console.error("Failed to load userAccess:", err);
   }
+}
+
+const MAX_HOSTS = 5;
+let allUsers = [];
+let selectedHost = null;
+
+async function openAddHostDialog() {
+  selectedHost = null;
+  document.getElementById('add-host-name').value = '';
+  document.getElementById('add-host-matches').innerHTML = '';
+  document.getElementById('add-host-message').textContent = '';
+  document.getElementById('add-host-save').disabled = true;
+  document.getElementById('add-host-dialog').showModal();
+
+  try {
+    allUsers = await window.fetchAllUsersFromFirestore();
+    searchHostName(); // in case they typed while it was loading
+  } catch (err) {
+    console.error("Failed to load users:", err);
+    document.getElementById('add-host-message').textContent = "Couldn't load users.";
+  }
+}
+
+function searchHostName() {
+  const text = document.getElementById('add-host-name').value.trim().toLowerCase();
+  const list = document.getElementById('add-host-matches');
+  const message = document.getElementById('add-host-message');
+  selectedHost = null;
+  document.getElementById('add-host-save').disabled = true;
+  list.innerHTML = '';
+  message.textContent = '';
+  if (text.length < 2 || !allUsers.length) return;
+
+  const matches = allUsers
+    .filter(u => (u.Name || '').toLowerCase().includes(text))
+    .slice(0, 5);
+  if (!matches.length) message.textContent = 'No matching user.';
+
+  matches.forEach(user => {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.textContent = `${user.Name} (${user.Email})`;
+    option.style.cssText = 'display:block; width:100%; text-align:left; padding:10px;';
+    option.onclick = () => {
+      selectedHost = user;
+      document.getElementById('add-host-name').value = user.Name;
+      list.innerHTML = '';
+      message.textContent = user.Email;
+      document.getElementById('add-host-save').disabled = false;
+    };
+    list.appendChild(option);
+  });
+}
+
+async function saveNewHost() {
+  if (!selectedHost) return;
+  const eventId = window.cachedUserUniverse.activeEventId;
+  const message = document.getElementById('add-host-message');
+  const saveBtn = document.getElementById('add-host-save');
+  saveBtn.disabled = true;
+
+  try {
+    // re-check against the latest data
+    const current = await window.fetchUsersFromFirestore(eventId);
+    if (current.length >= MAX_HOSTS) {
+      message.textContent = `Maximum of ${MAX_HOSTS} hosts reached.`;
+      return;
+    }
+    if (current.some(u => u.UserEmail === selectedHost.Email)) {
+      message.textContent = 'That person is already a host.';
+      return;
+    }
+    await window.addUserAccessInFirestore({
+      EventID: eventId,
+      Role: "User",
+      UserEmail: selectedHost.Email,
+      UserName: selectedHost.Name
+    });
+    document.getElementById('add-host-dialog').close();
+    renderUserAccessList();
+  } catch (err) {
+    console.error("Failed to add host:", err);
+    message.textContent = "Couldn't add that person.";
+    saveBtn.disabled = false;
+  }
+}
+
+function updateAddHostButton() {
+  const button = document.getElementById('add-hosts-fab-toggle');
+  const count = (window.cachedUserUniverse.userAccess || []).length;
+  button.style.display = count >= MAX_HOSTS ? 'none' : '';
 }

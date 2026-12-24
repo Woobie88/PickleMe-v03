@@ -381,3 +381,12 @@ window.deleteMatchInFirestore = async function(matchId) {
   const matchDocRef = doc(db, "draw", String(matchId));
   await deleteDoc(matchDocRef);
 };
+
+window.fetchAllUsersFromFirestore = async function() {
+  const snapshot = await getDocs(collection(window.db, "users"));
+  return snapshot.docs.map(d => d.data());
+};
+
+window.addUserAccessInFirestore = async function(record) {
+  await addDoc(collection(window.db, "userAccess"), record);
+};
