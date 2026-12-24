@@ -388,5 +388,8 @@ window.fetchAllUsersFromFirestore = async function() {
 };
 
 window.addUserAccessInFirestore = async function(record) {
-  await addDoc(collection(window.db, "userAccess"), record);
+  await addDoc(collection(window.db, "userAccess"), {
+    ...record,
+    Timestamp: serverTimestamp()
+  });
 };

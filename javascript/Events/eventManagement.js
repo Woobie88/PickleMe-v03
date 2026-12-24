@@ -169,10 +169,12 @@ async function saveNewHost() {
       return;
     }
     await window.addUserAccessInFirestore({
+      AcessID: generatePlayerId(),
       EventID: eventId,
       Role: "User",
       UserEmail: selectedHost.Email,
-      UserName: selectedHost.Name
+      UserName: selectedHost.Name,
+      UpdateEmail: window.currentUserEmail
     });
     document.getElementById('add-host-dialog').close();
     renderUserAccessList();
