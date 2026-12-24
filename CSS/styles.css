@@ -1874,3 +1874,5 @@ body.timer-visible .fab-wrapper {
 .timer-bar.timer-finished .timer-bar-time { color: #ef4444; }
 
 @keyframes timer-flash { 50% { opacity: 0.6; } }
+
+.host-card .card-content { flex: 1; }
