@@ -173,7 +173,7 @@ async function saveNewHost() {
       EventID: eventId,
       Role: "User",
       UserEmail: selectedHost.Email,
-      UserName: selectedHost.Name,
+      Name: selectedHost.Name,
       UpdateEmail: window.currentUserEmail
     });
     document.getElementById('add-host-dialog').close();
