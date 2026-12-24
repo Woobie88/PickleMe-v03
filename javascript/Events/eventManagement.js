@@ -1,4 +1,4 @@
-// Menu toggle for adding players
+// Menu toggle for managing hosts
 function toggleEventManagementFabMenu() {
   const menu = document.getElementById('event-management-fab-menu');
   const plusIcon = document.getElementById('event-management-plus-icon');
@@ -10,6 +10,11 @@ function toggleEventManagementFabMenu() {
   plusIcon.style.display = isOpen ? 'none' : 'block';
   xIcon.style.display = isOpen ? 'block' : 'none';
   label.style.display = isOpen ? 'none' : 'block';
+}
+
+function closeEventManagementFabMenu() {
+  const menu = document.getElementById('event-management-fab-menu');
+  if (menu.classList.contains('open')) toggleEventManagementFabMenu();
 }
 
 // ---------- HOST MANAGEMENT SCREEN ----------
@@ -61,6 +66,7 @@ async function renderUserAccessList({ silent = false } = {}) {
       </div>
     `
   });
+  closeEventManagementFabMenu();
 }
 
 async function removeUserAccess(docId) {
