@@ -393,3 +393,10 @@ window.addUserAccessInFirestore = async function(record) {
     TimeStamp: serverTimestamp()
   });
 };
+
+window.addEventInFirestore = async function(record) {
+  await setDoc(doc(window.db, "events", String(record.EventID)), {
+    ...record,
+    Timestamp: serverTimestamp()
+  });
+};

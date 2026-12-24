@@ -58,3 +58,77 @@ function adjustAeTimer(direction) {
   hiddenInput.value = current;
   displaySpan.innerText = current;
 }
+
+async function createNewEvent() {
+  const eventName = document.getElementById('ae-event-name').value.trim();
+  const eventLocation = document.getElementById('ae-event-location').value.trim();
+  const eventDate = document.getElementById('ae-event-date').value;
+  const numOfCourts = Number(document.getElementById('ae-event-courts').value) || 1;
+  const matchTime = Number(document.getElementById('ae-event-timer').value) || 10;
+  const duprLimit = Number(document.getElementById('ae-event-dupr').value) || 0;
+
+  if (!eventName || !eventDate) {
+    alert("Please enter an event name and date.");
+    return;
+  }
+
+  const eventID = generatePlayerId();
+
+  try {
+    await window.addEventInFirestore({
+      AllPlayersPresent: "Yes",
+      Balancing: "DUPR",
+      CurrentDrawVersion: 0,
+      CurrentPlayerVersion: 0,
+      CurrentRound: 1,
+      CycleRounds: 10,
+      "DUPR Limit": duprLimit,
+      DUPRMatchUpDelta: 0,
+      DUPRTeamDelta: 0,
+      DrawWeighting: 0,
+      EventDate: eventDate,
+      EventID: eventID,
+      EventLocation: eventLocation,
+      EventName: eventName,
+      GameID: "keep-it-fair",
+      LadderScoring: "Overs",
+      Lives: 1,
+      MatchTime: matchTime,
+      NumberOfTeams: 2,
+      NumberofCourts: numOfCourts,
+      NumberofRound: 10,
+      PairingMethod: "",
+      PlayOff: null,
+      PlayoffEFRound: null,
+      PlayoffFinalRound: null,
+      PlayoffRounds: null,
+      PlayoffStartRound: null,
+      PlayoffType: null,
+      RedivisionPromoteCount: 2,
+      RedivisionStartRound: 1,
+      Scoring: "Points",
+      TeamsDraft: "3rd Round Reversal",
+      TimeLimit: 2,
+      TimerDurationMs: matchTime * 60000,
+      TimerEndsAt: null,
+      TimerRemainingMs: null,
+      TimerStatus: "off",
+      UpdateEmail: window.currentUserEmail
+    });
+
+    await window.addUserAccessInFirestore({
+      AcessID: generatePlayerId(),
+      EventID: eventID,
+      Role: "Host",
+      UserEmail: window.currentUserEmail,
+      UserName: window.currentUserName,
+      UpdateEmail: window.currentUserEmail
+    });
+
+    await preFetchUserUniverseData(); // reload so the new event shows
+    navigateToScreen('events');
+  } catch (err) {
+    console.error("Failed to create event:", err);
+    alert("Couldn't create the event.");
+  }
+}
