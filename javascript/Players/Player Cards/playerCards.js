@@ -764,7 +764,7 @@ function renderPlayerMatchesView() {
         }
       } else {
         const duprDelta = Math.abs((parseFloat(match.Team1AvgDUPR) || 0) - (parseFloat(match.Team2AvgDUPR) || 0)).toFixed(2);
-        metaLine = `DUPR Diff ${duprDelta} || Exp Res. ${match.ExpectedTeam1Score} - ${match.ExpectedTeam2Score}`;
+        metaLine = `DUPR &plusmn; ${duprDelta} || Exp Res. ${match.ExpectedTeam1Score} - ${match.ExpectedTeam2Score}`;
       }
 
       const contentHtml = `<h4>${team1Names} vs. ${team2Names}</h4><p class="card-meta-line">${metaLine}</p>`;
