@@ -245,7 +245,7 @@ function attachBulletBehavior(box) {
 }
 
 window.openEventInstructions = async function (eventId) {
-  const container = document.getElementById("screen-host-management");
+  const container = document.getElementById("screen-host-instructions");
   if (!container) return;
 
   container.innerHTML = `
