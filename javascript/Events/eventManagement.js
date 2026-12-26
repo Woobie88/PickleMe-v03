@@ -190,3 +190,122 @@ function updateAddHostButton() {
   const count = (window.cachedUserUniverse.userAccess || []).length;
   button.style.display = count >= MAX_HOSTS ? 'none' : '';
 }
+
+// ****************** EVENT INSTRUCTION SCREENS ********************** //
+// event-instructions.js
+// Load with: <script type="module" src="event-instructions.js"></script>
+// Match the Firebase version to the one your app already uses,
+// and load this after your app has called initializeApp().
+import { getFirestore, doc, getDoc, updateDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const COLLECTION = "events";      // change to your collection name
+const FIELD = "Instructions";     // change to your field name
+const BULLET = "• ";
+
+// Firestore value (string or array) -> bulleted textarea text
+function toBullets(value) {
+  const lines = Array.isArray(value) ? value : String(value || "").split(/\r?\n/);
+  const clean = cleanLines(lines);
+  return clean.length ? clean.map(l => BULLET + l).join("\n") : BULLET;
+}
+
+// Remove bullet characters and blank lines
+function cleanLines(lines) {
+  return lines
+    .map(l => String(l).replace(/^\s*(•\s*)+/, "").trim())
+    .filter(Boolean);
+}
+
+function attachBulletBehavior(box) {
+  // beforeinput works with phone keyboards as well as desktop
+  box.addEventListener("beforeinput", e => {
+    const { selectionStart: start, selectionEnd: end, value } = box;
+    const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+    const beforeCursor = value.slice(lineStart, start);
+
+    if (e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") {
+      e.preventDefault();
+      // Don't stack empty bullets
+      if (start === end && beforeCursor.trim() === "•") return;
+      box.setRangeText("\n" + BULLET, start, end, "end");
+    }
+
+    // Backspace on an empty bullet prefix joins it to the line above
+    if (e.inputType === "deleteContentBackward" && start === end &&
+        beforeCursor.trim() === "•") {
+      e.preventDefault();
+      if (lineStart > 0) box.setRangeText("", lineStart - 1, start, "end");
+    }
+  });
+
+  // Keep at least one bullet, and bullet any pasted lines
+  box.addEventListener("input", e => {
+    if (box.value === "") box.value = BULLET;
+    if (e.inputType === "insertFromPaste") box.value = toBullets(box.value);
+  });
+}
+
+window.openEventInstructions = async function (eventId) {
+  const container = document.getElementById("event-instructions-content");
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="detail-form-group">
+      <label for="edit-event-instructions">Event instructions</label>
+      <textarea id="edit-event-instructions" class="detail-input" rows="12"
+        style="width:100%; resize:vertical; line-height:1.6;" disabled></textarea>
+      <p id="instructions-status" role="status">Loading…</p>
+    </div>
+    <div class="form-action-bar">
+      <button type="button" class="btn-secondary" id="instructions-back">Back</button>
+      <button type="button" class="btn-primary" id="instructions-save" disabled>Save</button>
+    </div>
+  `;
+
+  const box = container.querySelector("#edit-event-instructions");
+  const status = container.querySelector("#instructions-status");
+  const saveBtn = container.querySelector("#instructions-save");
+
+  container.querySelector("#instructions-back").onclick =
+    () => window.updateActiveEvent(eventId);
+
+  attachBulletBehavior(box);
+  window.navigateToScreen("event-instructions");
+
+  const ref = doc(getFirestore(), COLLECTION, String(eventId));
+  let storedAsArray = false;
+
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      status.textContent = "This event wasn't found in the database.";
+      return; // Save stays disabled
+    }
+    const value = snap.data()[FIELD];
+    storedAsArray = Array.isArray(value);
+    box.value = toBullets(value);
+    box.disabled = false;
+    saveBtn.disabled = false;
+    status.textContent = "";
+  } catch (err) {
+    console.error(err);
+    status.textContent = "Couldn't load instructions. Go back and try again.";
+    return;
+  }
+
+  saveBtn.onclick = async () => {
+    const lines = cleanLines(box.value.split("\n"));
+    saveBtn.disabled = true;
+    status.textContent = "Saving…";
+    try {
+      // Saved without bullet characters, in the same type it was loaded as
+      await updateDoc(ref, { [FIELD]: storedAsArray ? lines : lines.join("\n") });
+      status.textContent = "Saved";
+    } catch (err) {
+      console.error(err);
+      status.textContent = "Couldn't save. Your text is still here, so try again.";
+    }
+    saveBtn.disabled = false;
+  };
+};

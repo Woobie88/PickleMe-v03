@@ -154,6 +154,9 @@ function navigateToScreen(screenId) {
     case 'host-management':
       renderHostManagementScreen(window.cachedUserUniverse);
       break;
+    case 'host-instructions':
+      openEventInstructions('${eventId}');
+      break;
     case 'pairing-method':
       renderPairingMethodScreen(window.cachedUserUniverse);
       break;
