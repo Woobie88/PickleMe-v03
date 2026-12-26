@@ -196,8 +196,6 @@ function updateAddHostButton() {
 // Load with: <script type="module" src="event-instructions.js"></script>
 // Match the Firebase version to the one your app already uses,
 // and load this after your app has called initializeApp().
-import { getFirestore, doc, getDoc, updateDoc }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const COLLECTION = "events";      // change to your collection name
 const FIELD = "Instructions";     // change to your field name
