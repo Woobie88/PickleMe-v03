@@ -269,7 +269,7 @@ window.openEventInstructions = async function (eventId) {
     () => window.updateActiveEvent(eventId);
 
   attachBulletBehavior(box);
-  window.navigateToScreen("event-instructions");
+  window.navigateToScreen("host-instructions");
 
   const ref = doc(getFirestore(), COLLECTION, String(eventId));
   let storedAsArray = false;
