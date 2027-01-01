@@ -4,18 +4,19 @@ A mobile results page for the survey. It reads every response from Firestore and
 
 ## Folder layout
 
-Put this `Results` folder next to your `Survey` folder in the repository:
+Put this `Results` folder inside your `Survey` folder in the repository:
 
 ```
 PickleMe-v03/
-  Survey/    index.html, app.js, config.js, style.css, ...
-  Results/   index.html, results.js, results.css
   icons/     games/...
+  Survey/
+    index.html, app.js, config.js, style.css, ...
+    Results/   index.html, results.js, results.css
 ```
 
-`Results` loads `../Survey/config.js` and `../Survey/style.css`, so the survey folder must be called `Survey`. Game icons use the same `../icons/games/...` paths as the survey.
+`Results` loads `../config.js` and `../style.css` from the survey folder. Game icon paths in `config.js` (such as `../icons/games/Pools.png`) are resolved against the survey folder, so they keep working without changes.
 
-The results page will be at `https://YOUR-USERNAME.github.io/PickleMe-v03/Results/`.
+The results page will be at `https://YOUR-USERNAME.github.io/PickleMe-v03/Survey/Results/`.
 
 ## Setup
 
