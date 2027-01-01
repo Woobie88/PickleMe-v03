@@ -1,7 +1,11 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 // Uses the same config and questions as the survey, so charts always match the questions.
-import { firebaseConfig, SURVEY_ID, pages } from "../Survey/config.js";
+import { firebaseConfig, SURVEY_ID, pages } from "../config.js";
+
+// The Results folder sits inside the Survey folder. Icon paths in config.js are written
+// relative to the survey page, so resolve them against the Survey folder, not this one.
+const SURVEY_BASE = new URL("../", import.meta.url);
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (tag, attrs = {}, ...kids) => {
@@ -81,7 +85,7 @@ function matrixChart(q, list) {
 
     const icon = el("span", { class: "mx-icon" });
     if (r.icon) {
-      const img = el("img", { src: r.icon, alt: "", width: "40", height: "40", loading: "lazy" });
+      const img = el("img", { src: new URL(r.icon, SURVEY_BASE).href, alt: "", width: "40", height: "40", loading: "lazy" });
       img.addEventListener("error", () => img.remove());
       icon.append(img);
     }
@@ -203,4 +207,3 @@ document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click"
 }));
 
 buildNav();
-
