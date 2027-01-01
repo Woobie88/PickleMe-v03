@@ -97,3 +97,5 @@ html{scroll-behavior:smooth}
 /* Follow-up questions sit under their parent */
 .r-fu{margin-top:22px; padding-left:14px; border-left:3px solid var(--line)}
 .r-fh{margin:0 0 4px; font:600 1.05rem/1.25 var(--head)}
+
+.r-note{margin-top:-10px}

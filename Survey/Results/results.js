@@ -7,6 +7,22 @@ import { firebaseConfig, SURVEY_ID, pages } from "../config.js";
 // relative to the survey page, so resolve them against the Survey folder, not this one.
 const SURVEY_BASE = new URL("../", import.meta.url);
 
+/* Results-only tweaks for combining questions. The survey and its saved data are unchanged.
+   For each merged question:
+   - alsoCount: answers to these questions are counted as if they were answers to this one
+   - extra:     adds an option that is counted when `when(answers)` is true for a response
+   - hide:      questions not drawn as their own chart (they are folded in above)
+   - note:      small line shown under the answer count */
+const MERGES = {
+  "dupr-frequency": {
+    alsoCount: ["dupr-yes"],
+    extra: [{ label: "No, don’t record", when: a => a["dupr-no"] === "No" }],
+    hide: ["dupr-no"],
+    note: "Includes people who said No to weekly recording but would record periodically. “No” means they wouldn’t record at all."
+  }
+};
+const HIDDEN = new Set(Object.values(MERGES).flatMap(m => m.hide || []));
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -42,8 +58,8 @@ function barChart(items, base) {
         el("div", { class: "r-bfill", style: `width:${base ? (i.value / base) * 100 : 0}%` })))));
 }
 
-function choiceChart(q, vals) {
-  const counts = new Map(q.options.map(o => [o, 0]));
+function choiceChart(q, vals, options = q.options) {
+  const counts = new Map(options.map(o => [o, 0]));
   vals.forEach(v => counts.set(v, (counts.get(v) || 0) + 1));   // keeps answers to old wording visible
   return barChart([...counts].map(([label, value]) => ({ label, value })), vals.length);
 }
@@ -110,17 +126,31 @@ function matrixChart(q, list) {
 
 const answersFor = (list, id) => list.map(r => r.answers?.[id]).filter(v => !isEmpty(v));
 
+function mergedValues(q, list) {
+  const m = MERGES[q.id];
+  const vals = [];
+  for (const r of list) {
+    const a = r.answers || {};
+    for (const id of [q.id, ...(m.alsoCount || [])]) if (!isEmpty(a[id])) vals.push(a[id]);
+    for (const e of m.extra || []) if (e.when(a)) vals.push(e.label);
+  }
+  return vals;
+}
+
+const valuesFor = (q, list) => (MERGES[q.id] ? mergedValues(q, list) : answersFor(list, q.id));
+
 function respondentsIn(q, list) {
-  if (q.type !== "matrix") return answersFor(list, q.id).length;
+  if (q.type !== "matrix") return valuesFor(q, list).length;
   return list.filter(r => q.rows.some(row => !isEmpty(r.answers?.[q.id]?.[row.id]))).length;
 }
 
 function chartFor(q, list) {
-  const vals = answersFor(list, q.id);
+  const vals = valuesFor(q, list);
+  const m = MERGES[q.id];
   if (q.type === "matrix") return respondentsIn(q, list) ? matrixChart(q, list) : el("p", { class: "r-none" }, "No answers yet.");
   if (!vals.length) return el("p", { class: "r-none" }, "No answers yet.");
   switch (q.type) {
-    case "choice": return choiceChart(q, vals);
+    case "choice": return choiceChart(q, vals, m ? q.options.concat((m.extra || []).map(e => e.label)) : q.options);
     case "multi": return multiChart(q, vals);
     case "rating": return ratingChart(q, vals);
     case "text": return textList(vals);
@@ -129,11 +159,12 @@ function chartFor(q, list) {
 }
 
 function followUps(fList, list) {
-  return (fList || []).map(f => {
+  return (fList || []).filter(f => !HIDDEN.has(f.id)).map(f => {
     const n = respondentsIn(f, list);
     return el("div", { class: "r-fu" },
       el("h4", { class: "r-fh" }, f.prompt),
       el("p", { class: "r-n" }, plural(n, "answer", "answers")),
+      MERGES[f.id]?.note ? el("p", { class: "r-n r-note" }, MERGES[f.id].note) : "",
       chartFor(f, list),
       ...followUps(f.followUps, list));
   });
