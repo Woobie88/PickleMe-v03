@@ -99,7 +99,9 @@ function matrixChart(q, list) {
       el("div", { class: "r-mhead" }, icon, el("h4", {}, r.title)),
       stack,
       el("p", { class: "r-mtext" },
-        total ? `${summary}  (${pct(counts[0], total)}% ${cols[0]})` : "No answers yet"));
+        total ? `${summary}  (${pct(counts[0], total)}% ${cols[0]})` : "No answers yet"),
+      // Row follow-ups sit directly under their own game.
+      ...followUps(r.followUps, list));
   });
   return el("div", { class: "r-matrix" }, legend, ...rows);
 }
@@ -139,9 +141,7 @@ function followUps(fList, list) {
 
 function questionBlock(q, list) {
   const n = respondentsIn(q, list);
-  const below = q.type === "matrix"
-    ? q.rows.flatMap(r => followUps(r.followUps, list))
-    : followUps(q.followUps, list);
+  const below = q.type === "matrix" ? [] : followUps(q.followUps, list);
   return el("section", { class: "q rq" },
     el("h3", { class: "prompt" }, q.prompt),
     el("p", { class: "r-n" }, plural(n, "response", "responses")),
