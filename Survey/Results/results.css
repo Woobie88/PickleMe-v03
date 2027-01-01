@@ -1,0 +1,99 @@
+/* Results page. Builds on style.css (colours, fonts, buttons). */
+[hidden]{display:none!important}
+body.results{padding-bottom:48px}
+
+/* Sign-in and access screens */
+.gate{padding-top:8px; padding-bottom:40px}
+.gate form{display:grid; gap:8px; margin-top:18px}
+.gate label{font-weight:600; font-size:.95rem}
+.gate input{
+  width:100%; min-height:52px; font:inherit; font-size:1.0625rem; color:inherit;
+  background:var(--surface); border:2px solid var(--line); border-radius:12px; padding:0 14px;
+}
+.gate input:focus{border-color:var(--ink); outline:none}
+.login-ok{min-height:1.4em; margin:4px 0; color:var(--teal); font-weight:500; font-size:.95rem}
+.login-err{min-height:1.4em; margin:4px 0; color:var(--err); font-weight:500; font-size:.95rem}
+.uid{display:block; padding:14px; background:var(--surface); border:2px solid var(--line); border-radius:12px; overflow-wrap:anywhere; font-size:.95rem}
+.gate-actions{display:flex; gap:12px; margin-top:16px}
+.gate-actions .opt, .gate-actions .ghost{flex:1}
+
+/* Summary */
+.stats{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0 14px}
+.stat{background:var(--surface); border:2px solid var(--ink); border-radius:14px; padding:14px 16px}
+.stat b{display:block; font:700 2.4rem/1 var(--head); letter-spacing:-.02em}
+.stat span{font-size:.88rem; color:var(--ink-soft)}
+.stat.hero{background:var(--pop)}
+.stat.hero span{color:var(--ink)}
+.toolbar{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding-bottom:14px}
+.toolbar .chips{gap:8px}
+.toolbar .opt{min-height:44px}
+.updated{margin:0; font-size:.85rem; color:var(--ink-soft); flex:1 1 auto}
+
+/* Sticky page jump bar */
+.pnav{
+  position:sticky; top:0; z-index:10; display:flex; gap:8px; overflow-x:auto;
+  background:var(--paper); padding:10px 20px; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  scrollbar-width:none; -webkit-overflow-scrolling:touch;
+}
+.pnav::-webkit-scrollbar{display:none}
+.pnav a{
+  flex:none; display:inline-flex; align-items:center; min-height:40px; padding:0 14px;
+  border:2px solid var(--ink); border-radius:999px; background:var(--surface);
+  color:var(--ink); text-decoration:none; font-size:.92rem; font-weight:500; white-space:nowrap;
+}
+.pnav a:active{background:var(--pop)}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Report */
+.rpage{scroll-margin-top:64px; padding-bottom:12px}
+.rpage .page-title{margin-top:28px}
+.rq .prompt{margin-bottom:4px}
+.r-n{margin:0 0 16px; font-size:.88rem; color:var(--ink-soft)}
+.r-empty{padding:28px 0; color:var(--ink-soft)}
+.r-none{margin:0; color:var(--ink-soft); font-size:.95rem}
+
+/* Bar chart (choice, multi) */
+.r-bars{display:grid; gap:14px}
+.r-bl{display:flex; justify-content:space-between; gap:14px; line-height:1.3}
+.r-bv{font-weight:600; white-space:nowrap}
+.r-btrack{height:22px; margin-top:6px; background:#DFE7EB; border-radius:8px; overflow:hidden}
+.r-bfill{height:100%; background:var(--teal); border-radius:8px; transition:width .5s ease}
+.r-brow.lead .r-bfill{background:var(--ink)}
+.r-brow.lead .r-bl span:first-child{font-weight:600}
+
+/* Rating chart */
+.r-avg{margin:0 0 10px; font:700 2.6rem/1 var(--head); letter-spacing:-.02em}
+.r-avg small{font:500 1rem var(--body); letter-spacing:0; color:var(--ink-soft)}
+.r-cols{display:grid; grid-template-columns:repeat(var(--n,5),1fr); gap:8px; align-items:end}
+.r-col{display:flex; flex-direction:column; align-items:stretch; justify-content:flex-end; height:170px; text-align:center}
+.r-cv{font-weight:600; font-size:.95rem; margin-bottom:4px}
+.r-col i{display:block; background:var(--teal); border-radius:8px 8px 0 0}
+.r-cl{margin-top:6px; font:600 1.05rem var(--head)}
+
+/* Matrix (Yes / No per game) */
+.r-legend{display:flex; flex-wrap:wrap; gap:6px 16px; margin-bottom:6px; font-size:.9rem}
+.r-legend span{display:inline-flex; align-items:center; gap:6px}
+.dot{width:14px; height:14px; border-radius:4px; display:inline-block}
+.r-mrow{padding:14px 0; border-top:1px solid var(--line)}
+.r-mrow:first-of-type{border-top:0}
+.r-mhead{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+.r-mhead h4{margin:0; font:600 1rem/1.2 var(--head)}
+.r-stack{display:flex; height:32px; border-radius:8px; overflow:hidden; background:#DFE7EB}
+.r-stack span{display:grid; place-items:center; min-width:0; font-weight:600; font-size:.9rem}
+.seg0{background:var(--teal); color:#fff}
+.seg1{background:var(--pop); color:var(--ink)}
+.seg2{background:var(--ink); color:#fff}
+.seg3{background:#7FB7B3; color:var(--ink)}
+.r-mtext{margin:8px 0 0; font-size:.9rem; color:var(--ink-soft)}
+
+/* Comments */
+.r-quotes{display:grid; gap:10px}
+.quote{
+  margin:0; padding:10px 14px; background:var(--surface);
+  border-left:5px solid var(--pop); border-radius:0 10px 10px 0; overflow-wrap:anywhere; white-space:pre-wrap;
+}
+
+/* Follow-up questions sit under their parent */
+.r-fu{margin-top:22px; padding-left:14px; border-left:3px solid var(--line)}
+.r-fh{margin:0 0 4px; font:600 1.05rem/1.25 var(--head)}
